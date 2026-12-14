@@ -22,7 +22,7 @@ jobs:
       - name: Prepare public website
         run: |
           mkdir -p _site
-          cp index.html privacy.html terms.html style.css update.json .nojekyll _site/
+          cp index.html guide.html privacy.html terms.html style.css update.json .nojekyll _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
