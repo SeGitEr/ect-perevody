@@ -22,7 +22,7 @@ jobs:
       - name: Prepare public website
         run: |
           mkdir -p _site
-          cp index.html guide.html privacy.html terms.html style.css update.json .nojekyll _site/
+          cp index.html guide.html privacy.html terms.html style.css update.json .nojekyll google4d0b9a28c0e261df.html _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
