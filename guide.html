@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Пошаговое руководство по ЕЦТ Переводы: запись экрана, звук, блокнот, Google Drive, настройки и горячие клавиши.">
+  <title>Как работает ЕЦТ Переводы — инструкция</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root{--guide-card:#101e32;--guide-chip:#193047}
+    .guide-shell{padding-bottom:64px}
+    .guide-hero{padding:42px 0 34px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1.13fr .87fr;gap:40px;align-items:center}
+    .guide-hero h1{font-size:clamp(35px,5vw,57px);max-width:15ch}
+    .guide-hero .lead{font-size:18px;margin:0}
+    .back-link{display:inline-flex;align-items:center;gap:7px;margin-bottom:17px;font-size:14px;color:var(--mint)}
+    .quick-card{padding:25px;border:1px solid #37586f;border-radius:20px;background:linear-gradient(140deg,#18374b,#14203a 62%,#252044);box-shadow:0 20px 50px #0003}
+    .quick-card h2{margin:0 0 16px;font-size:22px}
+    .quick-list{display:grid;gap:12px;padding:0;list-style:none;margin:0;counter-reset:quick}
+    .quick-list li{counter-increment:quick;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center}
+    .quick-list li:before{content:counter(quick);display:grid;place-items:center;width:30px;height:30px;background:#35c7a51b;border:1px solid #35c7a55c;color:#8cebd9;border-radius:50%;font-weight:700;font-size:14px}
+    .quick-list a{color:var(--text);font-weight:600}
+    .guide-layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:42px;margin-top:35px;align-items:start}
+    .guide-nav{position:sticky;top:24px;display:block;font-size:14px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#101d30;max-height:calc(100vh - 48px);overflow:auto}
+    .guide-nav strong{display:block;color:var(--text);margin:0 0 12px}
+    .guide-nav a{display:block;color:var(--muted);padding:8px 10px;border-radius:8px;border-left:2px solid transparent;line-height:1.4}
+    .guide-nav a:hover,.guide-nav a:focus-visible,.guide-nav a[aria-current="location"]{background:#1b3347;border-left-color:var(--mint);color:#ccf7ee;text-decoration:none}
+    .guide-content{min-width:0}
+    .guide-section{scroll-margin-top:24px;border-bottom:1px solid var(--line);padding:0 0 36px;margin:0 0 36px}
+    .guide-section:last-child{border-bottom:0;margin-bottom:0}
+    .guide-section h2{margin:0 0 13px;font-size:clamp(25px,3vw,34px);line-height:1.18}
+    .guide-section h3{line-height:1.35}
+    .guide-section p{max-width:none;margin:10px 0}
+    .guide-section ol,.guide-section ul{padding-left:23px;margin:13px 0;color:var(--muted)}
+    .guide-section li{padding-left:3px;margin:6px 0}
+    .guide-section strong{color:var(--text)}
+    .guide-section code{color:#b4eddf;background:#142b36;border-radius:4px;padding:2px 6px;font-size:.88em;overflow-wrap:anywhere;white-space:normal}
+    .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:19px 0}
+    .guide-card{border:1px solid var(--line);background:var(--guide-card);border-radius:13px;padding:19px;min-width:0}
+    .guide-card h3{font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:9px}
+    .guide-card p{font-size:15px;margin:5px 0}
+    .key{display:inline-block;font:600 12px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.015em;border:1px solid #45617b;box-shadow:0 2px 0 #071220;background:#1a2c42;color:#dcf4ff;border-radius:5px;padding:4px 8px;white-space:nowrap}
+    .callout{border-left:3px solid var(--mint);border-radius:0 10px 10px 0;background:#11332f88;padding:14px 18px;margin:18px 0;color:#d7eee9;font-size:15px}
+    .callout.warning{border-color:#e7ad6c;background:#3d2c2166;color:#ffebce}
+    .callout p{margin:4px 0;color:inherit}
+    .capture-compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+    .capture-compare figure{margin:0;min-width:0}
+    .screen{border:1px solid #3b5870;border-radius:11px;background:#0a1326;position:relative;overflow:hidden;padding:0;aspect-ratio:16/10;display:flex;flex-direction:column;box-shadow:0 8px 24px #0004}
+    .screen-top{height:13%;min-height:17px;flex-shrink:0;display:flex;align-items:center;gap:4px;padding:0 9px;background:#233b51;border-bottom:1px solid #406078}
+    .screen-top i{height:5px;width:5px;border-radius:50%;background:#7a99ab}
+    .screen-work{flex:1;display:grid;grid-template-columns:43% 1fr;gap:8px;padding:10px}
+    .screen-side,.screen-main{background:#1c3e55;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:7px}
+    .screen-main{background:#143244}
+    .screen-line{height:6px;background:#8eb3c15a;border-radius:5px;max-width:100%}
+    .screen-line.short{width:63%}
+    .screen-main .screen-block{height:37%;background:linear-gradient(135deg,#455a84,#207468);border-radius:5px}
+    .whole-screen{border:2px solid var(--mint)}
+    .selection{position:absolute;top:29%;left:44%;width:48%;height:53%;border:2px solid #42f4cd;box-shadow:0 0 0 300px #050b18aa;display:flex;align-items:flex-end;justify-content:center}
+    .selection:after{content:"Область записи";font-size:clamp(9px,1.3vw,12px);line-height:1.1;white-space:nowrap;color:#c5fff3;background:#0c382f;padding:5px 6px}
+    .capture-compare figcaption{font-size:14px;color:var(--muted);margin:8px 0;line-height:1.45}
+    .capture-compare figcaption strong{display:block;color:var(--text);font-weight:650;font-size:15px}
+    .record-strip{border:1px solid #3b5874;border-radius:13px;background:#16253c;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:15px 12px;margin:17px 0}
+    .record-strip .rec{font-weight:750;color:#ff91ad;white-space:nowrap}
+    .record-strip .timer{font-variant-numeric:tabular-nums;font-weight:650;margin-right:5px}
+    .record-label{font-size:13px;font-weight:600;background:#223c59;color:#e1f1ff;border:1px solid #426b98;border-radius:7px;padding:6px 9px}
+    .record-label.stop{background:#70263f;border-color:#d85e83;color:#fff4f8}
+    .flow-line{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:center;margin:20px 0}
+    .flow-box{border:1px solid #345b70;background:#10293d;border-radius:12px;padding:13px 9px;text-align:center;min-height:94px;display:grid;align-content:center;justify-items:center;line-height:1.35}
+    .flow-box strong{color:#b8f5e8;font-size:15px}
+    .flow-box span{color:var(--muted);font-size:12px;margin-top:5px}
+    .flow-arrow{color:var(--mint);font-size:20px}
+    .check-row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;background:#111f33}
+    .check-mark{color:#80ead3;background:#1e4f49;border:1px solid #459688;border-radius:4px;flex:0 0 19px;height:19px;text-align:center;line-height:17px;font-size:13px;font-weight:700;margin-top:3px}
+    .check-row p{margin:3px 0 0;font-size:14px}
+    .guide-table{width:100%;border-collapse:collapse;font-size:14px;margin:16px 0}
+    .guide-table th,.guide-table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    .guide-table th{color:#c1e6f4;background:#15273d}
+    .guide-table td{color:var(--muted)}
+    .guide-table tr:last-child td{border-bottom:0}
+    .guide-table td:first-child{color:var(--text);font-weight:600}
+    .theme-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:17px 0}
+    .theme-sample{border:1px solid #456189;border-radius:11px;padding:12px;background:#0b1425;font-size:13px;color:#44d7b6;min-width:0}
+    .theme-sample b{display:block;line-height:1.2}
+    .theme-sample i{display:block;height:18px;margin-top:10px;border-radius:5px;background:#182c47;border:1px solid #2a5279}
+    .theme-sample.light{background:#fff;color:#16834d;border-color:#83bd9c}.theme-sample.light i{background:#1b8050;border-color:#14643e}
+    .theme-sample.neon{background:#100c22;color:#c79bff;border-color:#8355e0}.theme-sample.neon i{background:linear-gradient(125deg,#6533ad,#126e94);border-color:#8355e0}
+    .guide-faq details{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:13px 16px;background:#101d30}
+    .guide-faq summary{cursor:pointer;color:var(--text);font-weight:600}
+    .guide-faq details p{font-size:15px;margin:11px 0 3px}
+    .guide-footer-cta{padding:22px;background:#14352f;border:1px solid #286755;border-radius:15px;display:flex;align-items:center;gap:18px;justify-content:space-between;margin-top:22px}
+    .guide-footer-cta h3{margin:0 0 4px}.guide-footer-cta p{margin:0}
+    a:focus-visible,summary:focus-visible{outline:2px solid #66e4ce;outline-offset:3px}
+    @media(max-width:850px){.guide-layout{grid-template-columns:1fr;gap:24px}.guide-nav{position:static;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}.guide-nav strong{grid-column:1/-1}.guide-nav a{padding:8px 9px}.guide-hero{gap:25px}}
+    @media(max-width:620px){.guide-hero{grid-template-columns:1fr;padding-top:24px;gap:24px}.guide-grid{grid-template-columns:1fr}.guide-layout{margin-top:24px}.guide-section{margin-bottom:28px;padding-bottom:28px}.guide-card{padding:15px}.guide-footer-cta{align-items:flex-start;flex-direction:column}.capture-compare{gap:9px}.screen-work{padding:6px;gap:5px}.screen-main,.screen-side{padding:5px;gap:4px}.selection:after{font-size:9px;padding:4px 3px}.flow-line{grid-template-columns:1fr;gap:5px}.flow-arrow{transform:rotate(90deg);text-align:center;line-height:1}.flow-box{min-height:60px}.theme-list{gap:6px}.theme-sample{font-size:11px;padding:8px}.guide-table th,.guide-table td{padding:9px 5px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./">ЕЦТ Переводы</a>
+  <nav aria-label="Навигация по сайту">
+    <a href="./">Главная</a>
+    <a href="./#features">Возможности</a>
+    <a href="guide.html" aria-current="page">Как работает</a>
+    <a href="privacy.html">Конфиденциальность</a>
+  </nav>
+</header>
+<main class="guide-shell">
+  <section class="guide-hero">
+    <div>
+      <a class="back-link" href="./">← На главную</a>
+      <h1>Как пользоваться <span style="color:var(--mint)">ЕЦТ Переводы</span></h1>
+      <p class="lead">Подробная инструкция для сотрудников: от первой записи экрана до отправки готового видео по ссылке. Для Windows 10/11, версия 2.1.0.</p>
+    </div>
+    <div class="quick-card">
+      <h2>Первая запись за 4 шага</h2>
+      <ol class="quick-list">
+        <li><a href="#setup">Проверьте папку и звук</a></li>
+        <li><a href="#capture">Выберите область или весь экран</a></li>
+        <li><a href="#record">Начните и остановите запись</a></li>
+        <li><a href="#share">Сохраните видео или отправьте ссылку</a></li>
+      </ol>
+    </div>
+  </section>
+  <div class="guide-layout">
+    <nav class="guide-nav" aria-label="Содержание инструкции">
+      <strong>Содержание</strong>
+      <a href="#setup">Установка и первый запуск</a>
+      <a href="#capture">Выбор области и экрана</a>
+      <a href="#record">Запись, пауза, остановка</a>
+      <a href="#files">Блокнот и мои записи</a>
+      <a href="#settings">Настройки и качество</a>
+      <a href="#hotkeys">Горячие клавиши</a>
+      <a href="#google">Подключение Google</a>
+      <a href="#upload">Автоматическая загрузка</a>
+      <a href="#share">Доступ и копирование ссылки</a>
+      <a href="#retention">Хранение 3 дня</a>
+      <a href="#updates">Обновления</a>
+      <a href="#faq">Частые вопросы</a>
+    </nav>
+    <div class="guide-content">
+      <section id="setup" class="guide-section">
+        <h2>Установка и первый запуск</h2>
+        <ol>
+          <li>На <a href="./">главной странице</a> нажмите «Скачать для Windows» — загрузится полный установщик для сотрудников.</li>
+          <li>Запустите установщик, выберите папку установки или нажмите «Обзор…». Можно установить программу и на другой диск, например D:.</li>
+          <li>Откройте «ЕЦТ Переводы» через ярлык. Отдельно устанавливать Python, FFmpeg и другие компоненты не нужно.</li>
+          <li>Перед первой записью зайдите в «Настройки», проверьте папку сохранения и источники звука. Подключать Google для обычной локальной записи необязательно.</li>
+        </ol>
+        <div class="callout"><strong>Рекомендуем:</strong> сделайте короткую пробную запись, откройте MP4 в папке «Мои записи» и убедитесь, что изображение и звук записались правильно.</div>
+      </section>
+      <section id="capture" class="guide-section">
+        <h2>Что будет записываться?</h2>
+        <p>Программа записывает то, что видно на экране в выбранной области. Перед тем как начать, определите, какую часть рабочего стола следует сохранить на видео.</p>
+        <div class="capture-compare">
+          <figure>
+            <div class="screen" aria-hidden="true"><div class="screen-top"><i></i><i></i><i></i></div><div class="screen-work"><div class="screen-side"><div class="screen-line"></div><div class="screen-line short"></div><div class="screen-line"></div></div><div class="screen-main"><div class="screen-block"></div><div class="screen-line"></div><div class="screen-line short"></div></div></div><div class="selection"></div></div>
+            <figcaption><strong>Выбрать область</strong>Только выделенный прямоугольник; всё за его пределами не попадёт в видео.</figcaption>
+          </figure>
+          <figure>
+            <div class="screen whole-screen" aria-hidden="true"><div class="screen-top"><i></i><i></i><i></i></div><div class="screen-work"><div class="screen-side"><div class="screen-line"></div><div class="screen-line short"></div><div class="screen-line"></div></div><div class="screen-main"><div class="screen-block"></div><div class="screen-line"></div><div class="screen-line short"></div></div></div></div>
+            <figcaption><strong>Весь экран</strong>Всё содержимое основного монитора, включая открытые поверх него окна.</figcaption>
+          </figure>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Выбрать область</h3>
+            <ol>
+              <li>Нажмите «Выбрать область».</li>
+              <li>На затемнённом экране зажмите левую кнопку мыши.</li>
+              <li>Проведите курсор от одного угла нужной области до противоположного.</li>
+              <li>Отпустите кнопку — выделение подтвердится автоматически. Нажимать Enter не нужно.</li>
+            </ol>
+            <p>Чтобы отменить выбор, нажмите <kbd class="key">Esc</kbd>. Если выбрали не то, повторите выделение.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Весь экран</h3>
+            <p>Нажмите «Весь экран», если необходимо показать весь основной монитор, например несколько окон, между которыми вы переключаетесь.</p>
+            <p>Если ранее была выбрана отдельная область, эта кнопка заменит её на весь основной экран. На нескольких мониторах режим не означает автоматическую запись всех экранов.</p>
+          </article>
+        </div>
+        <div class="callout warning"><strong>Перед началом:</strong> закройте личные переписки и ненужные окна. Выбранная область — фиксированный участок экрана, а не привязка к окну. Если окно переместить, оно может выйти за границы записи.</div>
+      </section>
+      <section id="record" class="guide-section">
+        <h2>Начать, приостановить и остановить</h2>
+        <div class="guide-grid">
+          <article class="guide-card"><h3><span style="color:#ff91ad">●</span> Начать запись</h3><p>Запускает захват выбранной области и включённых источников звука. Если область не выбрана, будет записываться основной экран. Главное окно скрывается, появляется мини-панель.</p></article>
+          <article class="guide-card"><h3>Ⅱ Пауза / Продолжить</h3><p>Временно приостанавливает захват видео и звука. Нажмите «Продолжить», чтобы продолжить ту же запись; время на паузе не входит в итоговый ролик.</p></article>
+          <article class="guide-card"><h3><span style="color:#ff91ad">■</span> Остановить</h3><p>Завершает текущую запись. Программа объединяет изображение и звук, формирует MP4 и самостоятельно сохраняет его в указанную папку.</p></article>
+          <article class="guide-card"><h3>Таймер и статус</h3><p>Таймер показывает длительность активной записи. После остановки дождитесь статуса «✓ Сохранено» с путём к видео — до этого не закрывайте программу принудительно.</p></article>
+        </div>
+        <h3>Мини-панель во время записи</h3>
+        <div class="record-strip" aria-label="Схема плавающей панели управления записью">
+          <span class="rec">↔ ● REC</span><span class="timer">00:12:34</span>
+          <span class="record-label">Мик</span><span class="record-label">Звук</span><span class="record-label">Пауза</span><span class="record-label stop">Стоп</span><span class="record-label">Блокнот</span><span class="record-label">Окно</span>
+        </div>
+        <p>Перетаскивайте мини-панель за надпись REC. «Мик» управляет микрофоном, «Звук» — системным звуком; переключатели доступны для источников, включённых до начала записи. «Пауза» и «Стоп» управляют записью, «Блокнот» открывает заметки, «Окно» возвращает главное окно.</p>
+        <p>Если панель мешает содержимому видео, переместите её за пределы записываемой области. Её прозрачность можно изменить на главном экране.</p>
+      </section>
+      <section id="files" class="guide-section">
+        <h2>Блокнот и мои записи</h2>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <h3>Блокнот</h3>
+            <p>Нужен для коротких рабочих заметок: даты, комментарии, важные моменты, договорённости. Можно открыть во время записи с мини-панели.</p>
+            <ol><li>Нажмите «Блокнот».</li><li>Введите текст.</li><li>Нажмите «Сохранить».</li></ol>
+            <p>Заметка сохраняется отдельно от видео, в текстовом файле TXT, а не внутри MP4. Сохраняйте изменения перед закрытием блокнота.</p>
+          </article>
+          <article class="guide-card">
+            <h3>Мои записи</h3>
+            <p>Открывает в Проводнике Windows ту папку, которая выбрана в настройках для сохранения видео.</p>
+            <p>После окончания записи найдите MP4 по дате и времени в имени файла. Можно открыть его, скопировать, переместить либо выбрать для ручной загрузки в Google Drive.</p>
+          </article>
+        </div>
+        <h3>Где хранятся файлы по умолчанию</h3>
+        <p>Вставьте путь в адресную строку Проводника и нажмите Enter:</p>
+        <table class="guide-table">
+          <thead><tr><th>Файл</th><th>Папка</th></tr></thead>
+          <tbody><tr><td>Видео MP4</td><td><code>%LOCALAPPDATA%\ECT_Perevody\Записи</code><br>или другая папка из настроек</td></tr><tr><td>Заметки TXT</td><td><code>%LOCALAPPDATA%\ECT_Perevody\Заметки</code></td></tr></tbody>
+        </table>
+        <div class="callout"><strong>Локальное сохранение происходит автоматически.</strong> Даже без Google и интернета видео сохраняется на ПК при завершении записи. Заметки нужно сохранять вручную через кнопку «Сохранить».</div>
+      </section>
+      <section id="settings" class="guide-section">
+        <h2>Настройки программы</h2>
+        <p>Откройте «Настройки» до начала записи; во время записи изменение основных параметров недоступно.</p>
+        <div class="guide-grid">
+          <article class="guide-card"><h3>Папка записей</h3><p>Нажмите «Обзор…» рядом с полем «Папка записей», выберите нужный каталог, например <code>D:\Записи ЕЦТ</code>, и сохраните настройки. Новые записи будут попадать в эту папку; старые автоматически не перемещаются.</p></article>
+          <article class="guide-card"><h3>Записывать микрофон</h3><p>Включите флажок, чтобы вместе с экраном записывался ваш голос. Используется стандартный микрофон Windows.</p><h3 style="margin-top:14px">Записывать системный звук</h3><p>Включите для звука, который воспроизводится на компьютере, например собеседника или видео. Используется устройство воспроизведения Windows по умолчанию.</p></article>
+        </div>
+        <h3>Качество видео</h3>
+        <p>На главной панели выберите профиль в списке «Качество». FPS — количество кадров в секунду. Более высокие показатели повышают детализацию или плавность, но увеличивают нагрузку и размер файла. Профиль ограничивает разрешение и целевой битрейт; фактическое разрешение зависит от выбранной области, а размер — от содержимого.</p>
+        <table class="guide-table"><thead><tr><th>Профиль</th><th>Разрешение / FPS</th><th>Когда выбрать</th></tr></thead><tbody>
+          <tr><td>Экономное</td><td>720p / 10</td><td>Небольшой файл, медленный интернет</td></tr>
+          <tr><td>Рабочее</td><td>1080p / 15</td><td>Звонки, обучение, работа с документами</td></tr>
+          <tr><td>Высокое</td><td>1080p / 30</td><td>Более плавное движение</td></tr>
+          <tr><td>Максимальное</td><td>1080p / 60</td><td>Максимальная плавность; большой файл</td></tr>
+        </tbody></table>
+        <p>В версии 2.1.0 фактическую частоту кадров задаёт именно профиль «Качество», даже если в старом окне настроек ещё есть отдельное поле FPS.</p>
+        <h3>Темы оформления</h3>
+        <p>В списке «Тема» на главной панели можно выбрать один из трёх вариантов. Тема сохраняется при перезапуске и влияет только на оформление программы.</p>
+        <div class="theme-list" aria-label="Примеры тем"><div class="theme-sample"><b>Aurora Cloud</b><i></i></div><div class="theme-sample light"><b>Светлая · ЕЦТ</b><i></i></div><div class="theme-sample neon"><b>Неон · Violet Pulse</b><i></i></div></div>
+        <h3>Прозрачность панели</h3>
+        <p>Передвиньте ползунок «Прозрачность панели», чтобы плавающая панель стала менее заметной или более читаемой. Остальное окно программы не меняется.</p>
+      </section>
+      <section id="hotkeys" class="guide-section">
+        <h2>Горячие клавиши</h2>
+        <p>Сочетания работают без необходимости переключаться на главное окно. Стандартные настройки:</p>
+        <table class="guide-table"><thead><tr><th>Действие</th><th>Сочетание по умолчанию</th></tr></thead><tbody>
+          <tr><td>Начать запись</td><td><kbd class="key">Ctrl + Shift + R</kbd></td></tr>
+          <tr><td>Пауза / продолжение</td><td><kbd class="key">Ctrl + Shift + P</kbd></td></tr>
+          <tr><td>Остановить</td><td><kbd class="key">Ctrl + Shift + S</kbd></td></tr>
+          <tr><td>Блокнот</td><td><kbd class="key">Ctrl + Shift + N</kbd></td></tr>
+          <tr><td>Показать / скрыть окно</td><td><kbd class="key">Ctrl + Shift + H</kbd></td></tr>
+        </tbody></table>
+        <ol>
+          <li>Нажмите «Настройки».</li>
+          <li>Щёлкните мышью по полю нужного действия.</li>
+          <li>Нажмите желаемое сочетание клавиш (не вводите его буквами).</li>
+          <li>Нажмите «Сохранить». Новые сочетания применятся без перезапуска.</li>
+        </ol>
+        <p>Если присвоить началу и остановке одно и то же сочетание, оно будет переключать режим: первое нажатие запускает запись, повторное — останавливает. Для других действий используйте разные сочетания, чтобы избежать конфликтов.</p>
+      </section>
+      <section id="google" class="guide-section">
+        <h2>Подключение своего Google Drive</h2>
+        <p>Облачные функции необходимы, если вы хотите отправлять ролики ссылками. В корпоративном установщике конфигурация Google уже встроена; отдельный файл OAuth сотруднику не нужен.</p>
+        <ol>
+          <li>Нажмите «Подключить Google» в основном окне.</li>
+          <li>В браузере выберите свой Google-аккаунт, который вы передали руководителю для добавления в список разрешённых.</li>
+          <li>Подтвердите доступ приложения к файлам, с которыми оно работает в Google Drive.</li>
+          <li>Вернитесь в программу и дождитесь сообщения «Google Drive подключён».</li>
+        </ol>
+        <div class="callout"><strong>Ошибка 403: access_denied?</strong> Пока приложение в тестовом режиме, аккаунт сотрудника должен быть добавлен администратором в список Test users. Сообщите ему адрес своего Google-аккаунта. Пароль отправлять не нужно.</div>
+        <p>Если браузер не открылся, нажмите «Скопировать адрес входа», вставьте его в адресную строку браузера и завершите вход. Кнопка «Отменить вход» отменяет незавершённое подключение. «Отключить» завершает подключение в программе и сбрасывает очередь загрузки, но не удаляет уже записанные видео.</p>
+      </section>
+      <section id="upload" class="guide-section">
+        <h2>Автоматическая отправка видео</h2>
+        <p>Не путайте автоматическое сохранение на компьютер и автозагрузку в облако. Локальный MP4 создаётся после остановки записи независимо от Google. Для его автоматической отправки включите соответствующую галочку.</p>
+        <div class="check-row"><span class="check-mark" aria-hidden="true">✓</span><div><strong>Автоматически загружать новые записи</strong><p>После окончания и сохранения MP4 приложение ставит его в очередь и отправляет на подключённый Google Drive. Отдельно нажимать «Загрузить запись…» не требуется.</p></div></div>
+        <div class="check-row"><span class="check-mark" aria-hidden="true">✓</span><div><strong>После загрузки: доступ всем, у кого есть ссылка (читатель)</strong><p>При включённой настройке приложение пытается автоматически разрешить просмотр только загруженного видео. Получатели смогут смотреть его, не получая доступ ко всему диску.</p></div></div>
+        <div class="flow-line" aria-label="Процесс автоматической отправки">
+          <div class="flow-box"><strong>Остановить запись</strong><span>Создаётся MP4 на ПК</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-box"><strong>Google Drive</strong><span>Автозагрузка из очереди</span></div><span class="flow-arrow" aria-hidden="true">→</span>
+          <div class="flow-box"><strong>Готовая ссылка</strong><span>При разрешённом просмотре</span></div>
+        </div>
+        <p>Видео попадает в папку «ЕЦТ Переводы — Записи» на вашем Google Drive. После загрузки появится в списке облачных записей. Дождитесь сообщения о завершении, прежде чем отправлять ссылку.</p>
+        <p>Если интернета нет или возникла ошибка, локальный файл останется на компьютере, а программа будет повторять попытки с задержкой, пока работает. Если выключить автозагрузку, ожидающие автоматические отправки приостанавливаются; при повторном включении очередь возобновится. Устаревшие автоматические отправки могут быть исключены из очереди при включённой автоочистке.</p>
+        <h3>Загрузить запись вручную</h3>
+        <p>Для ранее сохранённого видео нажмите «Загрузить запись…», выберите MP4, созданный в ЕЦТ Переводы (имя должно содержать дату и оканчиваться на <code>_ЕЦТ_Переводы.mp4</code>), и дождитесь загрузки. Удобно, если автозагрузка была выключена.</p>
+      </section>
+      <section id="share" class="guide-section">
+        <h2>Открыть доступ и отправить ссылку</h2>
+        <ol>
+          <li>После завершения загрузки в разделе «Ссылки на облачные записи» выберите нужное видео. Если его нет в списке, нажмите «Обновить».</li>
+          <li>При необходимости нажмите «Открыть доступ» и подтвердите разрешение просмотра для всех, у кого есть ссылка.</li>
+          <li>Нажмите «Скопировать ссылку». Программа проверит, что доступ действительно открыт, и скопирует ссылку в буфер обмена.</li>
+          <li>Перейдите в нужный чат или сообщение и нажмите <kbd class="key">Ctrl + V</kbd>.</li>
+        </ol>
+        <div class="guide-grid">
+          <article class="guide-card"><h3>Открыть доступ</h3><p>Меняет разрешения выбранного видео на Google Drive. Не открывает всю папку и остальные файлы.</p></article>
+          <article class="guide-card"><h3>Скопировать ссылку</h3><p>Помещает проверенную ссылку в буфер обмена Windows. Если буфер занят, выделите отображаемую ссылку и нажмите Ctrl+C либо «Открыть в браузере».</p></article>
+        </div>
+        <div class="callout warning"><strong>Важно:</strong> видео с доступом по ссылке может посмотреть любой человек, которому её передадут. Делитесь только с нужными получателями и не записывайте данные, на распространение которых у вас нет разрешения. Если правила Google Workspace запрещают открывать доступ, сообщите об этом администратору.</div>
+      </section>
+      <section id="retention" class="guide-section">
+        <h2>Очистка облачных записей через 3 дня</h2>
+        <div class="check-row"><span class="check-mark" aria-hidden="true">✓</span><div><strong>Автоочистка Drive: хранить записи 3 дня</strong><p>После включения и подтверждения приложение оставляет в облаке записи за сегодня и два предыдущих календарных дня (по Калининграду). Более старые записи, загруженные ЕЦТ Переводы, перемещаются в корзину Google Drive.</p></div></div>
+        <p>Например, 14 декабря в облаке остаются записи за 12, 13 и 14 декабря; записи за 11 декабря и ранее подлежат очистке. Это календарные дни, а не ровно 72 часа с момента загрузки.</p>
+        <p>Проверка происходит при работе подключённой программы. Если она была закрыта, очистка выполнится при следующем запуске. Чтобы запустить её вручную, нажмите «Очистить записи старше 3 дней…», проверьте список и подтвердите перемещение в корзину.</p>
+        <div class="callout"><strong>Что не удаляется:</strong> локальные оригиналы MP4, текстовые заметки, остальные файлы и папки вашего Google Drive. Автоочистка затрагивает только облачные записи, помеченные приложением в его папке. После очистки старая ссылка может перестать работать.</div>
+      </section>
+      <section id="updates" class="guide-section">
+        <h2>Обновление приложения</h2>
+        <p>Программа проверяет наличие новых версий при запуске и затем каждые шесть часов. Проверить вручную можно кнопкой «Проверить обновления» на главной панели.</p>
+        <div class="guide-grid">
+          <article class="guide-card"><h3>Обновить</h3><p>Скачать установщик новой версии. После проверки файла подтвердите закрытие программы и установку.</p></article>
+          <article class="guide-card"><h3>Обновить позже</h3><p>Отложить автоматическое уведомление на сутки. Можно вернуться к обновлению вручную.</p></article>
+          <article class="guide-card"><h3>Отменить</h3><p>Пропустить предложенную версию. Новые версии будут предложены снова. Вручную можно проверить и ранее пропущенную.</p></article>
+        </div>
+        <p>Уведомление о готовом обновлении не должно прерывать текущую запись. При обновлении в прежнюю папку сохраняются настройки, локальные записи и встроенная конфигурация подключения Google.</p>
+      </section>
+      <section id="faq" class="guide-section guide-faq">
+        <h2>Частые вопросы</h2>
+        <details><summary>Где найти готовое видео?</summary><p>Дождитесь статуса «Сохранено» и нажмите «Мои записи». Папку можно изменить в настройках.</p></details>
+        <details><summary>Почему видео не загрузилось автоматически?</summary><p>Проверьте, что Drive подключён, галочка автоматической загрузки включена до окончания записи, есть интернет и свободное место Google Drive. Оставьте приложение открытым для повторной отправки. Если нужно, загрузите готовый MP4 вручную.</p></details>
+        <details><summary>Google требует JSON или выдаёт ошибку 403.</summary><p>Убедитесь, что установлен именно полный корпоративный Setup с сайта, а ваш Google-аккаунт добавлен администратором в Test users. Не вводите пароль на сторонних сайтах.</p></details>
+        <details><summary>На видео нет моего голоса или звука собеседника.</summary><p>До записи проверьте оба флажка в настройках и устройства ввода/воспроизведения по умолчанию в Windows. Сделайте короткую тестовую запись. Во время записи проверьте, не выключены ли соответствующие кнопки на мини-панели.</p></details>
+        <details><summary>Почему получатель не может посмотреть ссылку?</summary><p>Выберите нужное облачное видео, нажмите «Открыть доступ», затем «Скопировать ссылку». Убедитесь, что запись ещё не очищена, и что администратор Google Workspace разрешает доступ по ссылке.</p></details>
+        <details><summary>Галочка «Запускать вместе с Windows» есть, а автозапуск не работает.</summary><p>В версии 2.1.0 это ещё только сохранение настройки. Автоматический запуск при входе в Windows не реализован; открывайте программу самостоятельно.</p></details>
+        <details><summary>Горячая клавиша не срабатывает.</summary><p>Проверьте сочетание в настройках и сохраните его. Другое приложение может использовать ту же комбинацию. Выберите свободное сочетание; для остановки можно также нажать «Стоп» на мини-панели.</p></details>
+        <div class="guide-footer-cta"><div><h3>Готовы попробовать?</h3><p>Скачайте последнюю сборку для сотрудников и сделайте первую запись.</p></div><a class="btn primary" href="./#download-windows">К загрузке</a></div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer><span>ЕЦТ Переводы</span><a href="./">На главную</a><a href="privacy.html">Конфиденциальность</a><a href="terms.html">Условия использования</a></footer>
+<script>
+  if ('IntersectionObserver' in window) {
+    const links = new Map(Array.from(document.querySelectorAll('.guide-nav a')).map(link => [link.hash.slice(1), link]));
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        links.forEach(link => link.removeAttribute('aria-current'));
+        links.get(entry.target.id)?.setAttribute('aria-current', 'location');
+      }
+    }, {rootMargin:'-8% 0px -65% 0px'});
+    document.querySelectorAll('.guide-section').forEach(section => observer.observe(section));
+  }
+</script>
+</body>
+</html>
