@@ -3,5 +3,11 @@
   "notes": "Три темы, исправление горячих клавиш, очередь автоматической загрузки и система обновлений.",
   "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.1.0/ECT_Perevody_2.1.0_Setup.exe",
   "sha256": "95993c146a8de0b80a0a1231be6287d32e47d895143e35e14280540e5817b02d",
-  "size": 151261486
+  "size": 151261486,
+  "employee_download": {
+    "version": "2.1.0",
+    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.1.0/ECT_Perevody_2.1.0_Company_Setup.exe",
+    "sha256": "47b0955c82c9e402ae519bcf347ae2336ecdee2b6f8a307afc8e5ceea3ddd069",
+    "size": 151261788
+  }
 }
