@@ -1,0 +1,66 @@
+name: Build and verify ECT 2.1.1 release candidates
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'buildtools/**'
+      - '.github/workflows/compatibility-211.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ect-compatibility-candidate
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Fetch exact 2.1.0 release inputs and Windows wheels
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force inputs,wheels | Out-Null
+          gh release download v2.1.0 --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.1.0_Setup.exe' --pattern 'ECT_Perevody_2.1.0_Company_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip download --only-binary=:all: --no-deps --dest wheels numpy==2.2.6 opencv-python==4.12.0.88
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build full setups and verify frozen runtime
+        shell: pwsh
+        run: |
+          $env:NPY_DISABLE_CPU_FEATURES = 'SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL'
+          $env:OPENCV_CPU_DISABLE = 'SSE4.2,FP16,AVX,AVX2,AVX512-SKX'
+          python buildtools/compat_211.py --base inputs/ECT_Perevody_2.1.0_Setup.exe --company inputs/ECT_Perevody_2.1.0_Company_Setup.exe --wheels wheels --output dist --work build-work --smoke
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python buildtools/test_compat_211.py build-work/package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Record candidate checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()) $($_.Length) $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-check-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build-work/*-smoke.json
+          if-no-files-found: warn
+      - name: Publish candidates only (do not change production site)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v2.1.1 --repo SeGitEr/ect-perevody *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Candidate release already exists; choose a new version instead of replacing existing binaries.' }
+          gh release create v2.1.1 --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --title '2.1.1 — compatibility candidate' --notes 'Full installer, pinned compatible libraries. Windows CI smoke tests passed; verification on Core 2 Duo E8400 still required. Production update.json is unchanged.' dist/ECT_Perevody_2.1.1_Setup.exe dist/ECT_Perevody_2.1.1_Company_Setup.exe dist/SHA256SUMS.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh release create v2.1.1-beta --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --title '2.1.1 TEST — isolated beta' --notes 'Isolated app, settings, recordings, Drive folder and update channel. Never installed on employees through production updates.' dist/ECT_Perevody_2.1.1_Beta_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
