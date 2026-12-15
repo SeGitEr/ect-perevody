@@ -4,7 +4,7 @@ def once(s,old,new):
     return s.replace(old,new)
 
 def patch(s):
-    s=s.replace('2.2.1','2.2.2')
+    s=s.replace('\r\n','\n').replace('2.2.1','2.2.2')
     # The incoming installer can inherit the OLD application's installation folder as cwd.
     s=once(s,'[STAThread] public static int Main(string[] args) {\n        try{','[STAThread] public static int Main(string[] args) {\n        try{\n            string previousCwd=Environment.CurrentDirectory;\n            Directory.SetCurrentDirectory(Path.GetDirectoryName(Self));\n            Note("Start 2.2.2; current folder released: "+previousCwd+" -> "+Environment.CurrentDirectory);')
     s=once(s,'    static string Install(string input,bool desktop,bool test,Action<string,int> progress) {', '''    static bool IsTransient(Exception e) {return e is IOException && (((uint)e.HResult & 0xFFFF)==32 || ((uint)e.HResult & 0xFFFF)==33 || ((uint)e.HResult & 0xFFFF)==5) || e is UnauthorizedAccessException;}
