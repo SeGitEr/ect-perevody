@@ -1,0 +1,56 @@
+name: Build and verify ECT 2.2.0 TEST Studio redesign
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'studio220/**'
+      - '.github/workflows/studio-220.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ect-studio-220-beta
+  cancel-in-progress: true
+jobs:
+  beta:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Fetch verified TEST 2.1.6
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force inputs | Out-Null
+          gh release download v2.1.6-beta --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.1.6_Beta_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test recording controls, themes, network and quota; package TEST
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          python studio220/pack.py --base inputs/ECT_Perevody_2.1.6_Beta_Setup.exe --out dist --csc $csc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Execute installer, native hotkeys, UI and Windows HTTPS
+        shell: pwsh
+        run: |
+          $env:NPY_DISABLE_CPU_FEATURES = 'SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL'
+          $env:OPENCV_CPU_DISABLE = 'SSE4.2,FP16,AVX,AVX2,AVX512-SKX'
+          python studio220/test_installer.py dist/ECT_Perevody_2.2.0_Beta_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()) $($_.Length) $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - name: Publish TEST only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v2.2.0-beta --repo SeGitEr/ect-perevody *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Existing release must not be overwritten.' }
+          gh release create v2.2.0-beta --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --title '2.2.0 TEST — Studio redesign' --notes 'Four new themes, native Windows hotkeys, clickable audio controls, recording status pulse, local disk warning, upload center, diagnostics, local history and recovery. Production unchanged. Real recording and audio devices require user validation.' dist/ECT_Perevody_2.2.0_Beta_Setup.exe dist/SHA256SUMS.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
