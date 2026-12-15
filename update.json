@@ -1,13 +1,13 @@
 {
-  "version": "2.1.2",
-  "notes": "Установщик без PowerShell, совместимые библиотеки для старых процессоров, проверка запуска перед заменой программы, улучшенная устойчивость загрузки в Google Drive. Проверено на рабочем компьютере оператора.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.1.2/ECT_Perevody_2.1.2_Setup.exe",
-  "sha256": "291e0c320c5e37bc02c53f068d63fb23688756ce955c1378246a90d6dac9c565",
-  "size": 145623123,
+  "version": "2.2.3",
+  "notes": "Компактный интерфейс, четыре темы, круговые индикаторы звука, перемещаемая мини-панель, улучшенные горячие клавиши и выбор папки, очередь загрузок Google Drive, исправление установки, добровольная поддержка автора и окно «Что нового» после обновления.",
+  "sha256": "26e3e52c3bb45ccd60ef80cd0358b70ada104a53f04f69ae5d4486839bc42004",
+  "size": 145737690,
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.2.3/ECT_Perevody_2.2.3_Setup.exe",
   "employee_download": {
-    "version": "2.1.2",
-    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.1.2/ECT_Perevody_2.1.2_Company_Setup.exe",
-    "sha256": "095e06a5e26bc76d1722a1e9f7be1383c3fa505414e5a9978dc27dcafe2504bd",
-    "size": 145623425
+    "version": "2.2.3",
+    "sha256": "1d23335c941734750ab2f6c13e37817371aa8e776b32505b790ea8f0d19e6eb3",
+    "size": 145737992,
+    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.2.3/ECT_Perevody_2.2.3_Company_Setup.exe"
   }
 }
