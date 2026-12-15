@@ -36,7 +36,7 @@ def check_update_package():
 
 check_update_package()
 with tempfile.TemporaryDirectory(prefix='ECT-release-CI-') as td:
-    td=Path(td);target=td/'Рабочая установка';call_setup(old,target,td/'old.txt');exe=target/'ECT_Perevody.exe';h1=digest(exe);oauth=target/'_internal'/'google_oauth_client.json';oauth_hash=digest(oauth);set_registry(target,'2.1.2')
+    td=Path(td).resolve();target=td/'Рабочая установка';call_setup(old,target,td/'old.txt');exe=target/'ECT_Perevody.exe';h1=digest(exe);oauth=target/'_internal'/'google_oauth_client.json';oauth_hash=digest(oauth);set_registry(target,'2.1.2')
     root.mkdir(exist_ok=True,parents=True);record=root/'CI-recording.mp4';record.write_bytes(b'CI recording must survive');token=root/'CI-token.dat';token.write_bytes(b'CI token must survive');old_data=(digest(record),digest(token))
     before=len(content());report=td/'upgrade.txt';h=lock_dir(target)
     try:
@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory(prefix='ECT-release-CI-') as td:
         if h is not None:unlock(h)
     assert digest(exe)!=h1 and digest(oauth)==oauth_hash and (digest(record),digest(token))==old_data
     assert not list(td.glob('.ECT-backup-*')) and not list(td.glob('.ECT-stage-*'))
-    marker=target/'_internal'/'whats-new-upgrade.json';assert json.loads(marker.read_text(encoding='utf-8-sig'))=={'from':'2.1.2','to':'2.2.3'}
+    marker=target/'_internal'/'whats-new-upgrade.json';assert marker.exists(),content()[before:];assert json.loads(marker.read_text(encoding='utf-8-sig'))=={'from':'2.1.2','to':'2.2.3'}
     check_runtime(exe,td);d=probe(exe,'--notice-check',td/'notice.json');assert d['ok'] and d['first'] and not d['second'] and d['acknowledged']=='2.2.3' and len(d['seen'])==1,d;print('UPGRADE_212_OAUTH_DATA_AND_NOTICE_OK',flush=True)
     # Persistent lock does not overwrite existing application or user data.
     set_registry(target,'2.2.3');before=len(content());report=td/'blocked.txt';h=lock_dir(target);saved=digest(exe)
