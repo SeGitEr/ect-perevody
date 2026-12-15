@@ -11,9 +11,15 @@ INVALID=ctypes.c_void_p(-1).value
 
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def lock_dir(target):
-    h=open_dir(str(target),0x80,3,None,3,0x02000000,None) # no FILE_SHARE_DELETE
+    # Request actual directory-list access, not metadata-only access (which can ignore share restrictions).
+    h=open_dir(str(target),0x80000000,3,None,3,0x02000000,None) # no FILE_SHARE_DELETE
     if h==INVALID:raise ctypes.WinError(ctypes.get_last_error())
-    return h
+    # Hold a real child-process current directory too, matching the reported lock.
+    helper=subprocess.Popen([sys.executable,'-c','import time; print("ready",flush=True); time.sleep(600)'],cwd=str(target),stdout=subprocess.PIPE,text=True)
+    assert helper.stdout.readline().strip()=='ready'
+    return h,helper
+def unlock(lock):
+    h,helper=lock;helper.terminate();helper.wait(timeout=10);helper.stdout.close();close(h)
 
 def content():return log.read_text(encoding='utf-8-sig',errors='replace') if log.exists() else ''
 with tempfile.TemporaryDirectory(prefix='ECT-upgrade-CI-') as td:
@@ -28,10 +34,10 @@ with tempfile.TemporaryDirectory(prefix='ECT-upgrade-CI-') as td:
                 if 'Backup existing installation retry ' in content()[before:]:break
                 time.sleep(.15)
             log_excerpt=content()[before:];assert 'Backup existing installation retry ' in log_excerpt,log_excerpt
-        finally:close(h);h=None
+        finally:unlock(h);h=None
         rc=proc.wait(timeout=180);assert rc==0 and report.read_text(encoding='utf-8-sig').startswith('OK'),report.read_text(encoding='utf-8-sig')
     finally:
-        if h is not None:close(h)
+        if h is not None:unlock(h)
     assert digest(exe)!=h1 and digest(oauth)==oauth_hash
     assert not list(td.glob('.ECT-backup-*')) and not list(td.glob('.ECT-stage-*'))
     print('UPGRADE_FROM_221_INHERITED_CWD_AND_RELEASED_LOCK_OK',flush=True)
@@ -42,7 +48,7 @@ with tempfile.TemporaryDirectory(prefix='ECT-upgrade-CI-') as td:
         assert rc!=0 and 'Backup existing installation retry ' in content()[before:],content()[before:]
         assert exe.exists() and digest(exe)==saved and digest(oauth)==oauth_hash
         assert not list(td.glob('.ECT-backup-*')) and not list(td.glob('.ECT-stage-*'))
-    finally:close(h)
+    finally:unlock(h)
     print('PERSISTENT_LOCK_PRESERVES_EXISTING_APP_OK',flush=True)
     # Run same upgrade without any lock after the controlled failure.
     report=td/'retry.txt';rc=subprocess.run([str(new),'--ci-upgrade',str(target),str(report)],cwd=str(target),timeout=420).returncode
