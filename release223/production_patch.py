@@ -90,20 +90,20 @@ INSTALL_NOTICE='''#if !BETA
     static string PriorProductionVersion(string target) {
         try {
             using(var key=Registry.CurrentUser.OpenSubKey(KeyPrefix+AppKey)) {
-                if(key==null)return null;
+                if(key==null){Note("Upgrade notice: no registered previous installation");return null;}
                 string oldPath=key.GetValue("InstallLocation") as string;
                 string previous=key.GetValue("DisplayVersion") as string;
                 System.Version prior,current;
-                if(String.IsNullOrEmpty(oldPath)||!IsApp(oldPath)||!oldPath.Equals(target,CI)||!System.Version.TryParse(previous,out prior)||!System.Version.TryParse(Version,out current))return null;
-                return prior.CompareTo(current)<0?previous:null;
+                if(String.IsNullOrEmpty(oldPath)||!IsApp(oldPath)||!Normalize(oldPath).Equals(Normalize(target),CI)||!System.Version.TryParse(previous,out prior)||!System.Version.TryParse(Version,out current)){Note("Upgrade notice: prior installation/version not validated; registered="+oldPath+"; target="+target+"; previous="+previous);return null;}
+                Note("Upgrade notice: previous="+previous+"; current="+Version);return prior.CompareTo(current)<0?previous:null;
             }
-        } catch {return null;}
+        } catch(Exception e) {Note("Upgrade notice lookup failed: "+e);return null;}
     }
     static void WriteUpgradeNotice(string stage,string prior) {
         if(prior==null)return;
         try {
             var notice=new Dictionary<string,string>{{"from",prior},{"to",Version}};
-            File.WriteAllText(Path.Combine(stage,"_internal","whats-new-upgrade.json"),new JavaScriptSerializer().Serialize(notice),Encoding.UTF8);
+            File.WriteAllText(Path.Combine(stage,"_internal","whats-new-upgrade.json"),new JavaScriptSerializer().Serialize(notice),Encoding.UTF8);Note("Upgrade notice marker written");
         } catch(Exception e) {Note("Upgrade notice unavailable: "+e.GetType().Name);}
     }
 #endif
