@@ -1,0 +1,65 @@
+name: Build and verify ECT 2.1.2 native installer candidates
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'installer212/**'
+      - '.github/workflows/installer-212.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ect-installer-212
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Fetch exact 2.1.1 release inputs
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force inputs | Out-Null
+          gh release download v2.1.1 --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.1.1_Setup.exe' --pattern 'ECT_Perevody_2.1.1_Company_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh release download v2.1.1-beta --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.1.1_Beta_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Compile .NET Framework native GUI installer and pack full application
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (!(Test-Path $csc)) { throw 'Framework compiler not found' }
+          python installer212/pack.py --inputs inputs --out dist --csc $csc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Execute each installer, verify extracted application and isolation
+        shell: pwsh
+        run: |
+          $env:NPY_DISABLE_CPU_FEATURES = 'SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL'
+          $env:OPENCV_CPU_DISABLE = 'SSE4.2,FP16,AVX,AVX2,AVX512-SKX'
+          python installer212/test_setup.py dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Content dist/installer-test.json
+      - name: Record candidate checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()) $($_.Length) $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - name: Publish only pre-release candidates; do not activate automatic updates
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v2.1.2 --repo SeGitEr/ect-perevody *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'An existing release must never be replaced.' }
+          gh release create v2.1.2 --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --title '2.1.2 — installer compatibility candidate' --notes 'Full self-contained runtime. Installer uses Windows .NET Framework, not PowerShell. All three native installer execution and frozen runtime tests passed in Windows CI. Physical Core 2 Duo verification pending. Production update.json is unchanged.' dist/ECT_Perevody_2.1.2_Setup.exe dist/ECT_Perevody_2.1.2_Company_Setup.exe dist/SHA256SUMS.txt dist/installer-test.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh release create v2.1.2-beta --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --title '2.1.2 TEST — isolated beta' --notes 'Separate setup, app, data and cloud identifiers. Production remains unchanged.' dist/ECT_Perevody_2.1.2_Beta_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
