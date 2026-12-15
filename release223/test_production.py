@@ -6,7 +6,7 @@ class Tests(unittest.TestCase):
     def test_account(self):
         assignment=next(n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='SUPPORT_ACCOUNT' for t in n.targets));self.assertEqual(ast.literal_eval(assignment.value),ACCOUNT);self.assertEqual(ACCOUNT,'40817810600154785203');self.assertEqual(len(ACCOUNT),20);self.assertNotIn('40817810100149053738',src)
     def test_channels(self):
-        d=(root/'drive.py').read_text();u=(root/'updater.py').read_text();self.assertIn('TAG="ect-perevody"',d);self.assertNotIn('ect-perevody-beta',d);self.assertIn('MANIFEST=BASE+"update.json"',u);self.assertNotIn('beta-update.json',u);self.assertNotIn('ECT_Perevody_Beta',src);self.assertIn('name="ECT_Perevody"',src)
+        d=(root/'drive.py').read_text(encoding='utf-8');u=(root/'updater.py').read_text(encoding='utf-8');self.assertIn('TAG="ect-perevody"',d);self.assertNotIn('ect-perevody-beta',d);self.assertIn('MANIFEST=BASE+"update.json"',u);self.assertNotIn('beta-update.json',u);self.assertNotIn('ECT_Perevody_Beta',src);self.assertIn('name="ECT_Perevody"',src)
     def test_notice_upgrade_only(self):
         m={'from':'2.1.2','to':VERSION};self.assertTrue(need(m,VERSION,None,'ECT_Perevody'));self.assertFalse(need(m,VERSION,VERSION,'ECT_Perevody'));self.assertFalse(need(m,VERSION,None,'ECT_Perevody_Beta'));self.assertFalse(need(None,VERSION,None,'ECT_Perevody'));self.assertFalse(need({'from':VERSION,'to':VERSION},VERSION,None,'ECT_Perevody'));self.assertFalse(need({'from':'9.0.0','to':VERSION},VERSION,None,'ECT_Perevody'));self.assertFalse(need({'from':'2..2','to':VERSION},VERSION,None,'ECT_Perevody'))
     def test_release_notes(self):self.assertIn('добровольная',str(NOTES));self.assertIn('добровольная',src.lower())
