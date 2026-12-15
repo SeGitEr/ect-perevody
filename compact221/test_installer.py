@@ -1,0 +1,14 @@
+import json,subprocess,sys,tempfile,re,shutil
+from pathlib import Path
+setup=Path(sys.argv[1]).resolve()
+with tempfile.TemporaryDirectory(prefix='ECT-Windows-CI-') as tmp:
+    tmp=Path(tmp);target=tmp/'Каталог установки';report=tmp/'report.txt';r=subprocess.run([str(setup),'--ci-install',str(target),str(report)],timeout=420);assert report.exists(),r.returncode;message=report.read_text(encoding='utf-8-sig')
+    if r.returncode:
+        match=re.search(r"[A-Za-z]:[^\r\n]*ECT-compat-[a-f0-9]+\.json",message)
+        if match and Path(match[0]).exists():print(Path(match[0]).read_text(encoding='utf-8-sig'),flush=True)
+    assert r.returncode==0 and message.startswith('OK'),message
+    exe=target/'ECT_Perevody_Beta.exe';assert exe.exists() and (target/'_internal'/'google_oauth_client.json').exists();probe=tmp/'runtime.json';r=subprocess.run([str(exe),'--compat-check',str(probe)],timeout=180);assert probe.exists();data=json.loads(probe.read_text(encoding='utf-8'));assert r.returncode==0 and data['ok'],data;assert data['data_root']=='ECT_Perevody_Beta' and data['drive_tag']=='ect-perevody-beta' and 'testing/beta-update.json' in data['manifest'];print(json.dumps(data,ensure_ascii=True),flush=True)
+    footer=tmp/'footer.json';r=subprocess.run([str(exe),'--footer-check',str(footer)],timeout=180);assert footer.exists(),r.returncode;data=json.loads(footer.read_text(encoding='utf-8'));assert r.returncode==0 and data['ok'],data;assert len(data['scroll_footer_cases'])==12 and data['support_hidden'];print(json.dumps(data,ensure_ascii=True),flush=True)
+    net=tmp/'network.json';r=subprocess.run([str(exe),'--network-check',str(net)],timeout=240);assert r.returncode==0 and net.exists(),r.returncode;data=json.loads(net.read_text(encoding='utf-8'));print(json.dumps(data,ensure_ascii=True),flush=True);assert data['Drive WinHTTP'].get('http') in (401,403) and data['OAuth WinHTTP'].get('http') in (400,401,403,404,405),data
+    studio=tmp/'studio.json';r=subprocess.run([str(exe),'--studio-check',str(studio)],timeout=180);assert studio.exists(),r.returncode;data=json.loads(studio.read_text(encoding='utf-8'));assert r.returncode==0 and data['ok'],data;assert len(data['themes'])==4 and data['audio_toggle'] and data['duplicate_toggle'] and all(data[k] for k in ("compact_no_scroll","audio_rings","folder_picker","reserve_mode","panel_orientation"));print(json.dumps(data,ensure_ascii=True),flush=True)
+    preview=tmp/'compact-preview.png';assert preview.exists();shutil.copyfile(preview,setup.parent/'compact-preview.png')
