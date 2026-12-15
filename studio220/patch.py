@@ -34,6 +34,8 @@ def source(s):
     s=replace(s,'                self.config=saved;old.save_config(self.config)','                self.config=saved;old.save_config(self.config);self.sync_audio();self.refresh_disk();self.apply_autostart()')
     s=replace(s,'                failed=self.register_hotkeys()\n                if failed:QMessageBox.warning(self,"Горячие клавиши","Не удалось подключить сочетания: "+", ".join(failed)+". Выберите разные сочетания. Одинаковое начало/стоп работает как переключатель.")\n                else:self.status.setText("Настройки сохранены. Горячие клавиши уже работают.")\n        finally:self.settings_open=False','                self.status.setText("Настройки сохранены.")\n        finally:\n            self.settings_open=False;self.register_hotkeys()')
     s=replace(s,'        if name not in THEMES:name="Aurora Cloud"','        name=normalize_theme(name)')
+    s=s.replace('THEMES.get(self.config.get("theme"),THEMES["Aurora Cloud"])','THEMES.get(self.config.get("theme"),next(iter(THEMES.values())))')
+    s=s.replace('self.config.get("theme")=="Светлая · ЕЦТ"','self.config.get("theme")=="ЕЦТ Classic"')
     s=replace(s,'        self.setting("theme",name)\n        if hasattr(self,"upload_banner")','        self.setting("theme",name);self.refresh_icons();self.sync_audio()\n        if hasattr(self,"upload_banner")')
     s=replace(s,'    def cloud_status_update(self,text):self.cloud_status.setText(text)','''    def cloud_status_update(self,text):
         self.cloud_status.setText(text)
@@ -99,12 +101,13 @@ def source(s):
         assert len(window.hotkey_actions)==2
         for ident in window.hotkey_actions:
             assert ctypes.windll.user32.PostMessageW(wintypes.HWND(int(window.winId())),0x0312,ident,0)
-        app.processEvents();app.processEvents()
+        for _ in range(10):app.processEvents();time.sleep(.02)
         assert calls==["start","stop"],calls
         window.unregister_hotkeys();window.config["stop_hotkey"]=window.config["mic_hotkey"]
         assert window.register_hotkeys()==[] and len(window.hotkey_actions)==1
         assert ctypes.windll.user32.PostMessageW(wintypes.HWND(int(window.winId())),0x0312,next(iter(window.hotkey_actions)),0)
-        app.processEvents();app.processEvents();assert calls[-1]=="start"
+        for _ in range(10):app.processEvents();time.sleep(.02)
+        assert calls[-1]=="start"
         window.unregister_hotkeys();window.tray.hide();window.panel.close();window.hide()
         result={"ok":True,"themes":cases,"audio_toggle":True,"native_start_stop":calls,"duplicate_toggle":True,"support_hidden":True}
     except BaseException as e:
