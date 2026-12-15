@@ -5,6 +5,10 @@ def aurora(s):
     s=s[:start]+'''        install_fixed_footer(self)
         self.apply_theme(self.theme_combo.currentText())
 '''+s[end:]
+    # Keep updater feedback next to its button, not below the scroll fold.
+    marker='row.addWidget(self.update_btn);root.addLayout(row)'
+    assert s.count(marker)==1
+    s=s.replace(marker,marker+'\n        self.update_status=QLabel(\"\");self.update_status.setWordWrap(True);root.addWidget(self.update_status)')
     marker='class Main(old.MainWindow):'
     assert s.count(marker)==1
     s=s.replace(marker,'''# The support link is intentionally blank until a verified payment page is chosen.
@@ -13,10 +17,6 @@ SUPPORT_URL = ""
 def install_fixed_footer(window):
     content=window.takeCentralWidget()
     content.setObjectName("Content")
-    window.update_status=QLabel("")
-    window.update_status.setWordWrap(True)
-    window.update_status.setObjectName("UpdateStatus")
-    content.layout().addWidget(window.update_status)
     shell=QWidget()
     shell.setObjectName("Content")
     outer=QVBoxLayout(shell)
