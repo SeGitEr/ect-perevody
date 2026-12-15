@@ -1,8 +1,8 @@
 {
-  "version": "2.1.5",
+  "version": "2.1.6",
   "channel": "beta",
-  "notes": "Нижняя панель закреплена вне прокрутки. Кнопки «Сайт» и «Конфиденциальность» всегда внизу. Поддержка разработчика скрыта до подключения платёжной страницы. Сохранены индикатор квоты, очередь и уведомления. Только TEST.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.1.5-beta/ECT_Perevody_2.1.5_Beta_Setup.exe",
-  "sha256": "0c9c6be75336302867dd58d54955da73fbeec49c461498e5d0d6e23f310c8ac7",
-  "size": 145671550
+  "notes": "Исправление сетевого обрыва SSL/TLS: при ошибке транспорта программа переключается на штатный Windows WinHTTP с проверкой сертификата. Загрузки возобновляются с подтверждённого диапазона. Сохранены функции 2.1.5. Только TEST.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.1.6-beta/ECT_Perevody_2.1.6_Beta_Setup.exe",
+  "sha256": "7a4af9b65fb8a68486cb24cecac07e8108fe11129a9bda924eb5d44f1b7ce5c4",
+  "size": 145690524
 }
