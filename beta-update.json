@@ -1,1 +1,8 @@
-{"version":"2.1.1","channel":"beta","notes":"Начальная изолированная тестовая сборка."}
+{
+  "version": "2.1.2",
+  "channel": "beta",
+  "notes": "Изолированная тестовая сборка: установщик без PowerShell и совместимые библиотеки.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.1.2-beta/ECT_Perevody_2.1.2_Beta_Setup.exe",
+  "sha256": "e5b96bdf02894cab87d2993aca027002ed1afed372d800e0864a8a69317ab431",
+  "size": 145624061
+}
