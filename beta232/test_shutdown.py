@@ -14,6 +14,10 @@ with tempfile.TemporaryDirectory(prefix="ECT-shutdown-CI-") as root:
         while not ready.exists() and proc.poll() is None and time.monotonic()<until:time.sleep(.25)
         assert ready.exists() and proc.poll() is None,proc.poll()
         result=subprocess.run([str(setup),"--ci-upgrade",str(target),str(report)],timeout=420)
+        if result.returncode:
+            log=Path(tempfile.gettempdir())/"ECT-Perevody-Aurora-Beta-setup.log"
+            print("Fixture PID",proc.pid,"poll",proc.poll(),"ready PID",ready.read_text(encoding="utf-8"),flush=True)
+            print(log.read_text(encoding="utf-8-sig",errors="replace")[-18000:],flush=True)
         assert result.returncode==0 and report.read_text(encoding="utf-8-sig").startswith("OK"),report.read_text(encoding="utf-8-sig")
         assert proc.wait(timeout=10)==0
         assert exe.is_file() and not list(root.glob(".ECT-backup-*")) and not list(root.glob(".ECT-stage-*"))
