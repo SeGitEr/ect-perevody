@@ -11,7 +11,7 @@ env:
 permissions:
   contents: write
 concurrency:
-  group: ect-beta-232
+  group: ect-beta-232-final
   cancel-in-progress: true
 jobs:
   beta:
@@ -38,6 +38,11 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           python beta232/build_beta.py --base inputs/ECT_Perevody_2.3.1_Beta_Setup.exe --out dist --csc $csc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test installer auto-close and running application upgrade
+        shell: pwsh
+        run: |
+          python beta232/test_shutdown.py dist/ECT_Perevody_2.3.2_Beta_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Verify clean install, UI, network and compatibility
         shell: pwsh
         run: |
@@ -49,11 +54,6 @@ jobs:
         shell: pwsh
         run: |
           python installer222/test_upgrade.py inputs/ECT_Perevody_2.3.1_Beta_Setup.exe dist/ECT_Perevody_2.3.2_Beta_Setup.exe
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: Test installer auto-close and running application upgrade
-        shell: pwsh
-        run: |
-          python beta232/test_shutdown.py dist/ECT_Perevody_2.3.2_Beta_Setup.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Record signature status and hashes
         shell: pwsh
@@ -69,6 +69,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $head = gh api repos/SeGitEr/ect-perevody/git/ref/heads/testing --jq '.object.sha'
+          if ($LASTEXITCODE -or $head -ne $env:GITHUB_SHA) { throw 'Superseded TEST build must not be published.' }
           gh release view v2.3.2-beta --repo SeGitEr/ect-perevody *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Existing release must not be overwritten.' }
           gh release create v2.3.2-beta --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --title '2.3.2 TEST' --notes 'TEST only. Cooperative update shutdown, installer auto-close, footer HD/ECO, enhanced Neon Ribbon and Christmas Glow, clear open-access icon.' dist/ECT_Perevody_2.3.2_Beta_Setup.exe dist/SHA256SUMS.txt dist/signature-status.txt dist/compact-preview.png dist/neon-preview.png dist/christmas-preview.png dist/emerald-preview.png
