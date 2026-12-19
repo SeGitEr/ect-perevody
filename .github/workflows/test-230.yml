@@ -1,0 +1,22 @@
+name: ECT 2.3 TEST module checks
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'test230/**'
+      - '.github/workflows/test-230.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  module-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile modules
+        run: python -m compileall -q test230
+      - name: Run unit tests
+        run: python -m unittest discover -s test230 -p "test_*.py" -v
