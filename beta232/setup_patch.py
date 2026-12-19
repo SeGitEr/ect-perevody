@@ -3,7 +3,16 @@ def once(s,a,b):
     return s.replace(a,b)
 def patch_setup(s):
     s=s.replace('\r\n','\n').replace('2.3.1','2.3.2')
-    s=once(s,'    static bool IsTransient(Exception e)',r'''    static void CloseForInstall(string target,bool test,Action<string,int> progress) {
+    s=once(s,'    static bool IsTransient(Exception e)',r'''    [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode,SetLastError=true)]
+    static extern uint GetLongPathName(string shortPath,StringBuilder buffer,uint size);
+    static string CanonicalExe(string file) {
+        if(String.IsNullOrEmpty(file))return null;
+        if(file.StartsWith(@"\\?\",StringComparison.Ordinal))file=file.Substring(4);
+        var b=new StringBuilder(32768);uint n=GetLongPathName(file,b,(uint)b.Capacity);
+        return n>0&&n<b.Capacity?b.ToString():Path.GetFullPath(file);
+    }
+    static bool SameExe(string a,string b){return b!=null&&String.Equals(CanonicalExe(a),CanonicalExe(b),CI);}
+    static void CloseForInstall(string target,bool test,Action<string,int> progress) {
         string wanted=Path.Combine(target,Exe);
         string previous=ReadLocation(AppKey);
         if(!String.IsNullOrEmpty(previous))previous=Path.Combine(previous,Exe);
@@ -11,12 +20,13 @@ def patch_setup(s):
         var signalled=new HashSet<int>();
         while(true){
             bool running=false,legacy=false;
-            foreach(var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Exe))){
+            foreach(var p in Process.GetProcesses()){
                 using(p) {
                     try {
-                        if(p.HasExited||p.SessionId!=Process.GetCurrentProcess().SessionId)continue;
+                        if(p.HasExited||!p.ProcessName.StartsWith("ECT_Perevody",CI)||p.SessionId!=Process.GetCurrentProcess().SessionId)continue;
                         string file=p.MainModule.FileName;
-                        if(!String.Equals(file,wanted,CI)&&!String.Equals(file,previous,CI))continue;
+                        Note("Candidate "+p.Id+" "+p.ProcessName+" "+file+"; target "+wanted);
+                        if(!SameExe(file,wanted)&&!SameExe(file,previous))continue;
                         running=true;
                         if(signalled.Contains(p.Id))continue;
                         try{
