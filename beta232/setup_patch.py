@@ -23,7 +23,8 @@ def patch_setup(s):
             foreach(var p in Process.GetProcesses()){
                 using(p) {
                     try {
-                        if(p.HasExited||!p.ProcessName.StartsWith("ECT_Perevody",CI)||p.SessionId!=Process.GetCurrentProcess().SessionId)continue;
+                        if(!p.ProcessName.StartsWith("ECT_Perevody",CI))continue;
+                        if(p.HasExited||p.SessionId!=Process.GetCurrentProcess().SessionId)continue;
                         string file=p.MainModule.FileName;
                         Note("Candidate "+p.Id+" "+p.ProcessName+" "+file+"; target "+wanted);
                         if(!SameExe(file,wanted)&&!SameExe(file,previous))continue;
