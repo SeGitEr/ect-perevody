@@ -1,8 +1,8 @@
 {
-  "version": "2.2.2",
+  "version": "2.3.4",
   "channel": "beta",
-  "notes": "TEST: исправлен запуск обновления из папки предыдущей версии. Установщик ожидает освобождения временно занятых файлов, сохраняет предыдущую установку при постоянной блокировке и записывает подробности в журнал. Интерфейс 2.2.1 сохранён.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.2.2-beta/ECT_Perevody_2.2.2_Beta_Setup.exe",
-  "sha256": "b1b1018942ddf4810da804014d7ca2b57d4a21ca1b214270b797ba8196446a92",
-  "size": 145799189
+  "notes": "TEST: компактная иконка снимка экрана; уведомление о новой версии при запуске с выбором скачать или отложить. Обновление не прерывает запись.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.4-beta/ECT_Perevody_2.3.4_Beta_Setup.exe",
+  "sha256": "ec13b7d1707c871afec9b92e56f9bf03ee81337a32d29172135ad6d9edaa1cc6",
+  "size": 145943653
 }
