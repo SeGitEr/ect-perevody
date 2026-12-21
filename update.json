@@ -1,13 +1,13 @@
 {
-  "version": "2.2.3",
-  "notes": "Компактный интерфейс, четыре темы, круговые индикаторы звука, перемещаемая мини-панель, улучшенные горячие клавиши и выбор папки, очередь загрузок Google Drive, исправление установки, добровольная поддержка автора и окно «Что нового» после обновления.",
-  "sha256": "26e3e52c3bb45ccd60ef80cd0358b70ada104a53f04f69ae5d4486839bc42004",
-  "size": 145737690,
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.2.3/ECT_Perevody_2.2.3_Setup.exe",
+  "version": "2.3.4",
+  "notes": "Шесть тем, режимы HD и ECO, скриншоты с редактируемым контуром, выбор микрофона, облачная библиотека с поиском, интерактивное обучение, автоматическая проверка обновлений при запуске. Исправлена установка поверх прежней версии. После обновления — окно «Что нового».",
+  "sha256": "7cf27eb0b72443f0c668dde9784541a7be27a8f4231bff57d7d1ac69c5296d26",
+  "size": 145830049,
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.4/ECT_Perevody_2.3.4_Setup.exe",
   "employee_download": {
-    "version": "2.2.3",
-    "sha256": "1d23335c941734750ab2f6c13e37817371aa8e776b32505b790ea8f0d19e6eb3",
-    "size": 145737992,
-    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.2.3/ECT_Perevody_2.2.3_Company_Setup.exe"
+    "version": "2.3.4",
+    "sha256": "34870726af1e000b2afa7a4e9cb059ef215c3fd599312578c76c92faf668a4d1",
+    "size": 145830351,
+    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.4/ECT_Perevody_2.3.4_Company_Setup.exe"
   }
 }
