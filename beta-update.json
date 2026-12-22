@@ -1,8 +1,8 @@
 {
-  "version": "2.3.6",
+  "version": "2.3.7",
   "channel": "beta",
-  "notes": "TEST: исправлена ошибка сопоставления мониторов; выбор экрана с предпросмотром не зависит от имён дисплеев Windows.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.6-beta/ECT_Perevody_2.3.6_Beta_Setup.exe",
-  "sha256": "adb613a660161ca0c648f2c4c68a596ba54f12ec6a12205ee6ae0f489822dc87",
-  "size": 145978616
+  "notes": "TEST: выделение любой области рабочего стола без выбора монитора; выбор монитора только для записи всего экрана.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.7-beta/ECT_Perevody_2.3.7_Beta_Setup.exe",
+  "sha256": "c492906ba9ec9c0869e5365cbe751f6ad88e888070d3a21322f9cb867e29165d",
+  "size": 145997356
 }
