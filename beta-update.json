@@ -1,8 +1,8 @@
 {
-  "version": "2.3.4",
+  "version": "2.3.5",
   "channel": "beta",
-  "notes": "TEST: компактная иконка снимка экрана; уведомление о новой версии при запуске с выбором скачать или отложить. Обновление не прерывает запись.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.4-beta/ECT_Perevody_2.3.4_Beta_Setup.exe",
-  "sha256": "ec13b7d1707c871afec9b92e56f9bf03ee81337a32d29172135ad6d9edaa1cc6",
-  "size": 145943653
+  "notes": "TEST: выбор монитора с предпросмотром; исправлены координаты записи области на дополнительных экранах, включая разные масштабы Windows.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.5-beta/ECT_Perevody_2.3.5_Beta_Setup.exe",
+  "sha256": "9331a437fdbb94d6676a47a292925fa84d0727835c09bdf0ed0dbce6e3bbbe7b",
+  "size": 145966545
 }
