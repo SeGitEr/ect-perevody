@@ -1,13 +1,13 @@
 {
-  "version": "2.3.4",
-  "notes": "Шесть тем, режимы HD и ECO, скриншоты с редактируемым контуром, выбор микрофона, облачная библиотека с поиском, интерактивное обучение, автоматическая проверка обновлений при запуске. Исправлена установка поверх прежней версии. После обновления — окно «Что нового».",
-  "sha256": "7cf27eb0b72443f0c668dde9784541a7be27a8f4231bff57d7d1ac69c5296d26",
-  "size": 145830049,
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.4/ECT_Perevody_2.3.4_Setup.exe",
+  "version": "2.3.7",
+  "notes": "Выбор монитора с предпросмотром для записи всего экрана. Свободное выделение области на одном или нескольких мониторах без выбора экрана. Исправлены координаты и определение дисплеев.",
+  "sha256": "d8a5bb25d9777c5e220f4e6588fe8321bd50221cd95d5cfb5009814cff2b62c4",
+  "size": 145864935,
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.7/ECT_Perevody_2.3.7_Setup.exe",
   "employee_download": {
-    "version": "2.3.4",
-    "sha256": "34870726af1e000b2afa7a4e9cb059ef215c3fd599312578c76c92faf668a4d1",
-    "size": 145830351,
-    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.4/ECT_Perevody_2.3.4_Company_Setup.exe"
+    "version": "2.3.7",
+    "sha256": "d1b53b1462f70afba1fa15036b9bc9cfea764eb52ebe7774f6f61d5217233920",
+    "size": 145865237,
+    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.7/ECT_Perevody_2.3.7_Company_Setup.exe"
   }
 }
