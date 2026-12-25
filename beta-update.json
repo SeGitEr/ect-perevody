@@ -1,8 +1,8 @@
 {
-  "version": "2.3.7",
+  "version": "2.3.8",
   "channel": "beta",
-  "notes": "TEST: выделение любой области рабочего стола без выбора монитора; выбор монитора только для записи всего экрана.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.7-beta/ECT_Perevody_2.3.7_Beta_Setup.exe",
-  "sha256": "c492906ba9ec9c0869e5365cbe751f6ad88e888070d3a21322f9cb867e29165d",
-  "size": 145997356
+  "notes": "TEST: выбранная область записи и монитор сохраняются между запусками; проверка подключения и расположения мониторов.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.8-beta/ECT_Perevody_2.3.8_Beta_Setup.exe",
+  "sha256": "132a59c68f9a294c678817b6c8018d665479662c68779231f47eee6320bde6d3",
+  "size": 146013494
 }
