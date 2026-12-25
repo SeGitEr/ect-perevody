@@ -1,8 +1,8 @@
 {
-  "version": "2.3.8",
+  "version": "2.3.9",
   "channel": "beta",
-  "notes": "TEST: выбранная область записи и монитор сохраняются между запусками; проверка подключения и расположения мониторов.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.8-beta/ECT_Perevody_2.3.8_Beta_Setup.exe",
-  "sha256": "132a59c68f9a294c678817b6c8018d665479662c68779231f47eee6320bde6d3",
-  "size": 146013494
+  "notes": "TEST: исправлен контраст списка местных записей во всех темах; резервное защищённое соединение Windows для обновлений и загрузка через браузер при сетевой ошибке.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.9-beta/ECT_Perevody_2.3.9_Beta_Setup.exe",
+  "sha256": "a3522e5c6cc6e32e7a77b41e0bf98087744debb875a72ac6e020d7957048e0dc",
+  "size": 146049951
 }
