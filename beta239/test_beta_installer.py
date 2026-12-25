@@ -28,5 +28,7 @@ with tempfile.TemporaryDirectory(prefix='ECT-Windows-CI-') as tmp:
 
     probe=tmp/'picker-network.json';r=subprocess.run([str(exe),'--picker-network-check',str(probe)],timeout=240);assert probe.exists(),r.returncode
     data=json.loads(probe.read_text(encoding='utf-8'));assert r.returncode==0 and data['ok'],data
-    assert len(data['theme_system_pairs'])==12 and all(data.get(k) for k in ('file_filter','cancel_no_queue','accepted_original_path','browser_fallback','winhttp_verified_manifest')),data
+    assert len(data['theme_system_pairs'])==12 and all(data.get(k) for k in ('file_filter','cancel_no_queue','accepted_original_path','browser_fallback','winhttp_verified_manifest','winhttp_verified_asset')),data
     print(json.dumps(data,ensure_ascii=True),flush=True)
+    for name in ("picker-dark.png","picker-light.png"):
+        assert (tmp/name).exists();shutil.copyfile(tmp/name,setup.parent/name)

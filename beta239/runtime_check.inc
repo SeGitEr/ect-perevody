@@ -38,6 +38,8 @@ def picker_network_check(path):
                             assert contrast(p.color(group,R.Text),p.color(group,R.Base))>=4.5
                             assert contrast(p.color(group,R.HighlightedText),p.color(group,R.Highlight))>=4.5
                     dlg.selectFile(str(mp4));app.processEvents()
+                    if mode=="light" and name in ("Midnight Glass","ЕЦТ Classic"):
+                        assert dlg.grab().save(str(Path(path).parent/("picker-dark.png" if name=="Midnight Glass" else "picker-light.png")))
                     assert Path(dlg.selectedFiles()[0])==mp4
                     dlg.reject();dlg.deleteLater();app.processEvents()
                     cases.append([mode,name])
@@ -60,7 +62,15 @@ def picker_network_check(path):
             # Exercise the real Windows path independent of OpenSSL.
             raw=bytearray();updater._winhttp_transfer(updater.MANIFEST,False,raw.extend,None)
             assert len(raw)<32768 and json.loads(raw)["channel"]=="beta"
-            result={"ok":True,"theme_system_pairs":cases,"file_filter":True,"cancel_no_queue":True,"accepted_original_path":True,"browser_fallback":True,"winhttp_verified_manifest":True}
+            import hashlib
+            package=json.loads(raw)
+            assert package["version"]=="2.3.8"
+            digest=hashlib.sha256();size=[0]
+            def check_chunk(chunk):
+                size[0]+=len(chunk);assert size[0]<=package["size"];digest.update(chunk)
+            updater._winhttp_transfer(package["url"],True,check_chunk,None)
+            assert digest.hexdigest()==package["sha256"] and size[0]==package["size"]
+            result={"ok":True,"theme_system_pairs":cases,"file_filter":True,"cancel_no_queue":True,"accepted_original_path":True,"browser_fallback":True,"winhttp_verified_manifest":True,"winhttp_verified_asset":True}
     except BaseException as e:result.update(error=str(e),traceback=traceback.format_exc())
     Path(path).write_text(json.dumps(result,ensure_ascii=False),encoding="utf-8")
     return 0 if result["ok"] else 1

@@ -64,6 +64,10 @@ jobs:
         with:
           name: ECT-2.3.9-TEST
           path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECT-2.3.9-picker-previews
+          path: dist/picker-*.png
       - name: Publish isolated TEST prerelease
         shell: pwsh
         env:
