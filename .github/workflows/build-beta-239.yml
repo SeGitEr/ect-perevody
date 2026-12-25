@@ -38,6 +38,11 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           python beta239/build_beta.py --base inputs/ECT_Perevody_2.3.8_Beta_Setup.exe --out dist --csc $csc
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify theme picker and real Windows update transport
+        shell: pwsh
+        run: |
+          python beta239/test_picker_installer.py dist/ECT_Perevody_2.3.9_Beta_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Test default application launch, opt out and running upgrade
         shell: pwsh
         run: |

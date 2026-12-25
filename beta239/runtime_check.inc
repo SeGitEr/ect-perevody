@@ -1,6 +1,7 @@
 def picker_network_check(path):
     import tempfile,traceback
     from PySide6.QtGui import QPalette
+    from PySide6.QtCore import QItemSelectionModel
     from PySide6.QtWidgets import QAbstractItemView,QTreeView,QListView
     result={"ok":False}
     try:
@@ -13,6 +14,23 @@ def picker_network_check(path):
             w=Main();w.cloud_timer.stop();w.update_timer_check.stop();w.start_cloud=lambda:None;w.check_updates=lambda *args:None
             w.config["folder"]=str(folder);w.show();app.processEvents()
             cases=[];calls=[];w.queue_upload=lambda *args:calls.append(args)
+            def select_loaded_file(dialog):
+                view=dialog.findChild(QTreeView,"treeView")
+                if view is None:return False
+                model=view.model();index=model.index(str(mp4.resolve()))
+                if not index.isValid() or not view.rootIndex().isValid() or index.parent()!=view.rootIndex():return False
+                view.setCurrentIndex(index)
+                view.selectionModel().select(index,QItemSelectionModel.SelectionFlag.ClearAndSelect|QItemSelectionModel.SelectionFlag.Rows)
+                dialog.selectFile(str(mp4.resolve()));app.processEvents()
+                selected=dialog.selectedFiles()
+                return bool(selected and Path(selected[0]).is_file() and Path(selected[0]).samefile(mp4))
+            def wait_selection(dialog):
+                deadline=time.monotonic()+8
+                while time.monotonic()<deadline:
+                    app.processEvents()
+                    if select_loaded_file(dialog):return
+                    time.sleep(.025)
+                raise AssertionError(("MP4 selection failed",dialog.directory().absolutePath(),dialog.selectedFiles()))
             def contrast(a,b):
                 def lum(color):
                     c=QColor(color)
@@ -37,7 +55,7 @@ def picker_network_check(path):
                             assert p.color(group,R.Text)==QColor(t["text"]),(name,v.objectName(),p.color(group,R.Text).name())
                             assert contrast(p.color(group,R.Text),p.color(group,R.Base))>=4.5
                             assert contrast(p.color(group,R.HighlightedText),p.color(group,R.Highlight))>=4.5
-                    dlg.selectFile(str(mp4));app.processEvents()
+                    wait_selection(dlg)
                     if mode=="light" and name in ("Midnight Glass","ЕЦТ Classic"):
                         assert dlg.grab().save(str(Path(path).parent/("picker-dark.png" if name=="Midnight Glass" else "picker-light.png")))
                     assert Path(dlg.selectedFiles()[0]).samefile(mp4),(name,dlg.selectedFiles(),str(mp4))
@@ -45,10 +63,12 @@ def picker_network_check(path):
                     cases.append([mode,name])
             # Exercise the actual upload handler, once cancelled and once accepted.
             for accept in (False,True):
+                deadline=time.monotonic()+10
                 def finish(accept=accept):
                     modal=app.activeModalWidget()
                     if isinstance(modal,QFileDialog):
-                        if accept:modal.selectFile(str(mp4));modal.accept()
+                        if accept and time.monotonic()<deadline:
+                            if select_loaded_file(modal):modal.accept()
                         else:modal.reject()
                 timer=QTimer(w);timer.timeout.connect(finish);timer.start(100)
                 w.pick_upload();timer.stop()
