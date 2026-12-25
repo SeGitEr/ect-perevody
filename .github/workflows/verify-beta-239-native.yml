@@ -1,0 +1,41 @@
+name: ECT 2.3.9 TEST native visual QA
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'qa239/**'
+      - '.github/workflows/verify-beta-239-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  PYTHONUTF8: '1'
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Fetch published TEST installer (read only)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force inputs | Out-Null
+          gh release download v2.3.9-beta --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.3.9_Beta_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Render picker with native Windows Qt platform
+        shell: pwsh
+        run: |
+          python qa239/native_preview.py inputs/ECT_Perevody_2.3.9_Beta_Setup.exe native-previews
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ECT-2.3.9-native-picker-previews
+          path: native-previews/
