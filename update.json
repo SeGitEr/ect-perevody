@@ -1,13 +1,13 @@
 {
-  "version": "2.3.7",
-  "notes": "Выбор монитора с предпросмотром для записи всего экрана. Свободное выделение области на одном или нескольких мониторах без выбора экрана. Исправлены координаты и определение дисплеев.",
-  "sha256": "d8a5bb25d9777c5e220f4e6588fe8321bd50221cd95d5cfb5009814cff2b62c4",
-  "size": 145864935,
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.7/ECT_Perevody_2.3.7_Setup.exe",
+  "version": "2.3.8",
+  "notes": "Выбранная область записи и монитор сохраняются после перезапуска программы или ПК. Отмена нового выделения не сбрасывает прежнюю область. При изменении конфигурации мониторов требуется повторный выбор.",
+  "sha256": "4662d8b1712e689a0421615907b506aa98e07344112a100404052fcf0312fc9a",
+  "size": 145885926,
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.8/ECT_Perevody_2.3.8_Setup.exe",
   "employee_download": {
-    "version": "2.3.7",
-    "sha256": "d1b53b1462f70afba1fa15036b9bc9cfea764eb52ebe7774f6f61d5217233920",
-    "size": 145865237,
-    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.7/ECT_Perevody_2.3.7_Company_Setup.exe"
+    "version": "2.3.8",
+    "sha256": "095f72277d9259a6b19d1351fef95e4aa2f7ccfc44b1d51069773eb72c5def43",
+    "size": 145886228,
+    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.8/ECT_Perevody_2.3.8_Company_Setup.exe"
   }
 }
