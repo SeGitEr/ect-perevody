@@ -10,7 +10,7 @@ def recording_picker(parent,folder,theme):
     dialog.setFileMode(QFileDialog.FileMode.ExistingFile)
     dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptOpen)
     dialog.setViewMode(QFileDialog.ViewMode.Detail)
-    dialog.setDirectory(str(Path(folder).resolve()))
+    dialog.setDirectory(Path(folder).resolve().as_posix())
     dialog.setLabelText(QFileDialog.DialogLabel.LookIn,"Папка:")
     dialog.setLabelText(QFileDialog.DialogLabel.FileName,"Имя файла:")
     dialog.setLabelText(QFileDialog.DialogLabel.FileType,"Тип файлов:")

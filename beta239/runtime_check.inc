@@ -14,23 +14,36 @@ def picker_network_check(path):
             w=Main();w.cloud_timer.stop();w.update_timer_check.stop();w.start_cloud=lambda:None;w.check_updates=lambda *args:None
             w.config["folder"]=str(folder);w.show();app.processEvents()
             cases=[];calls=[];w.queue_upload=lambda *args:calls.append(args)
+            diagnostics={}
             def select_loaded_file(dialog):
                 view=dialog.findChild(QTreeView,"treeView")
-                if view is None:return False
-                model=view.model();index=model.index(str(mp4.resolve()))
-                if not index.isValid() or not view.rootIndex().isValid() or index.parent()!=view.rootIndex():return False
-                view.setCurrentIndex(index)
-                view.selectionModel().select(index,QItemSelectionModel.SelectionFlag.ClearAndSelect|QItemSelectionModel.SelectionFlag.Rows)
-                dialog.selectFile(str(mp4.resolve()));app.processEvents()
-                selected=dialog.selectedFiles()
-                return bool(selected and Path(selected[0]).is_file() and Path(selected[0]).samefile(mp4))
+                if view is None:
+                    diagnostics["views"]=[(v.objectName(),v.isVisible()) for v in dialog.findChildren(QAbstractItemView)]
+                    return False
+                model=view.model();root=view.rootIndex()
+                rows=[model.index(i,0,root) for i in range(model.rowCount(root))]
+                diagnostics.update(root=root.isValid(),rows=[str(model.data(i)) for i in rows],model=type(model).__name__)
+                for index in rows:
+                    path=model.filePath(index) if hasattr(model,"filePath") else ""
+                    if str(model.data(index))!=mp4.name and not (path and Path(path).is_file() and Path(path).samefile(mp4)):continue
+                    view.setCurrentIndex(index)
+                    view.selectionModel().select(index,QItemSelectionModel.SelectionFlag.ClearAndSelect|QItemSelectionModel.SelectionFlag.Rows)
+                    # QFileDialog's filename field is what a real click/typing fills.
+                    dialog.selectFile(mp4.name)
+                    edit=dialog.findChild(QLineEdit,"fileNameEdit")
+                    if edit is not None and not edit.text():edit.setText(mp4.name)
+                    app.processEvents()
+                    selected=dialog.selectedFiles()
+                    diagnostics.update(selected=selected,entry=edit.text() if edit else None)
+                    return bool(selected and Path(selected[0]).is_file() and Path(selected[0]).samefile(mp4))
+                return False
             def wait_selection(dialog):
                 deadline=time.monotonic()+8
                 while time.monotonic()<deadline:
                     app.processEvents()
                     if select_loaded_file(dialog):return
                     time.sleep(.025)
-                raise AssertionError(("MP4 selection failed",dialog.directory().absolutePath(),dialog.selectedFiles()))
+                raise AssertionError(("MP4 selection failed",dialog.directory().absolutePath(),dialog.selectedFiles(),diagnostics))
             def contrast(a,b):
                 def lum(color):
                     c=QColor(color)
