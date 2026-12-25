@@ -27,7 +27,7 @@ def picker_network_check(path):
                 for name,t in THEMES.items():
                     w.apply_theme(name);dlg=recording_picker(w,folder,name);dlg.show();app.processEvents()
                     assert dlg.nameFilters()==["MP4 (*.mp4)"] and dlg.fileMode()==QFileDialog.FileMode.ExistingFile
-                    assert Path(dlg.directory().absolutePath())==folder
+                    assert Path(dlg.directory().absolutePath()).samefile(folder),(name,dlg.directory().absolutePath(),str(folder))
                     views=[v for v in dlg.findChildren(QAbstractItemView) if isinstance(v,(QTreeView,QListView)) and v.isVisible()]
                     assert len(views)>=2,[(v.objectName(),v.isVisible()) for v in dlg.findChildren(QAbstractItemView)]
                     for v in views:
@@ -40,7 +40,7 @@ def picker_network_check(path):
                     dlg.selectFile(str(mp4));app.processEvents()
                     if mode=="light" and name in ("Midnight Glass","ЕЦТ Classic"):
                         assert dlg.grab().save(str(Path(path).parent/("picker-dark.png" if name=="Midnight Glass" else "picker-light.png")))
-                    assert Path(dlg.selectedFiles()[0])==mp4
+                    assert Path(dlg.selectedFiles()[0]).samefile(mp4),(name,dlg.selectedFiles(),str(mp4))
                     dlg.reject();dlg.deleteLater();app.processEvents()
                     cases.append([mode,name])
             # Exercise the actual upload handler, once cancelled and once accepted.
@@ -53,7 +53,7 @@ def picker_network_check(path):
                 timer=QTimer(w);timer.timeout.connect(finish);timer.start(100)
                 w.pick_upload();timer.stop()
                 assert len(calls)==int(accept),calls
-            assert Path(calls[0][0])==mp4 and calls[0][1:]==("2026-12-25",False),calls
+            assert Path(calls[0][0]).samefile(mp4) and calls[0][1:]==("2026-12-25",False),calls
             error=updater.UpdateNetworkError("Не удалось подтвердить SSL-сертификат сервера.")
             w.switch_page(2);w.update_finished(None,error,"manual");assert not w.browser_update_btn.isHidden()
             w.update_finished(None,ValueError("Некорректная контрольная сумма"),"download");assert w.browser_update_btn.isHidden()
