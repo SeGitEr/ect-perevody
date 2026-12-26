@@ -1,13 +1,13 @@
 {
-  "version": "2.3.8",
-  "notes": "Выбранная область записи и монитор сохраняются после перезапуска программы или ПК. Отмена нового выделения не сбрасывает прежнюю область. При изменении конфигурации мониторов требуется повторный выбор.",
-  "sha256": "4662d8b1712e689a0421615907b506aa98e07344112a100404052fcf0312fc9a",
-  "size": 145885926,
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.8/ECT_Perevody_2.3.8_Setup.exe",
+  "version": "2.3.9",
+  "notes": "Исправлена читаемость списка файлов в окне выбора локальной записи во всех шести темах. Добавлено резервное защищённое HTTPS-соединение Windows для обновлений и скачивание через браузер при сетевой ошибке.",
+  "sha256": "bec651e9f93b9a669eb3f624c99767f369ba6285535cd532e363102a42adcd2c",
+  "size": 145929161,
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.9/ECT_Perevody_2.3.9_Setup.exe",
   "employee_download": {
-    "version": "2.3.8",
-    "sha256": "095f72277d9259a6b19d1351fef95e4aa2f7ccfc44b1d51069773eb72c5def43",
-    "size": 145886228,
-    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.8/ECT_Perevody_2.3.8_Company_Setup.exe"
+    "version": "2.3.9",
+    "sha256": "950ef86c6b3654c3204adbaa8e15b35456835630a88bb46a942ee2dcbfc7c3a9",
+    "size": 145929463,
+    "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.9/ECT_Perevody_2.3.9_Company_Setup.exe"
   }
 }
