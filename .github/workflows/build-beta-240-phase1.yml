@@ -1,0 +1,71 @@
+name: ECT 2.4.0 TEST phase 1
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'beta240/**'
+      - '.github/workflows/build-beta-240-phase1.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ect-beta-240-phase1
+  cancel-in-progress: true
+jobs:
+  beta:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Fetch verified TEST 2.3.9
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force inputs | Out-Null
+          gh release download v2.3.9-beta --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.3.9_Beta_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build phase 1 and source regression tests
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          python beta240/build_beta.py --base inputs/ECT_Perevody_2.3.9_Beta_Setup.exe --out dist --csc $csc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify recovered MP4 and upload queue in Windows executable
+        run: python beta240/test_installer.py dist/ECT_Perevody_2.4.0_Beta_Setup.exe
+      - name: Verify existing UI, compatibility, monitors, persistence
+        shell: pwsh
+        run: |
+          $env:NPY_DISABLE_CPU_FEATURES = 'SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL'
+          $env:OPENCV_CPU_DISABLE = 'SSE4.2,FP16,AVX,AVX2,AVX512-SKX'
+          python beta239/test_beta_installer.py dist/ECT_Perevody_2.4.0_Beta_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test upgrade and locked directory rollback
+        run: python installer222/test_upgrade.py inputs/ECT_Perevody_2.3.9_Beta_Setup.exe dist/ECT_Perevody_2.4.0_Beta_Setup.exe
+      - name: Hash and record signature
+        shell: pwsh
+        run: |
+          Get-AuthenticodeSignature dist/ECT_Perevody_2.4.0_Beta_Setup.exe | Format-List Status,StatusMessage | Out-File dist/signature-status.txt
+          Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()) $($_.Length) $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECT-2.4.0-TEST-phase1
+          path: dist/
+      - name: Publish manual TEST prerelease only after tests
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $head = gh api repos/SeGitEr/ect-perevody/git/ref/heads/testing --jq '.object.sha'
+          if ($LASTEXITCODE -or $head -ne $env:GITHUB_SHA) { throw 'Superseded build.' }
+          gh release view v2.4.0-beta.1 --repo SeGitEr/ect-perevody *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Existing phase 1 release must not be overwritten.' }
+          gh release create v2.4.0-beta.1 --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --latest=false --title '2.4.0 TEST — этап 1' --notes 'Первая промежуточная тестовая сборка: видеофрагменты восстановления, проверка MP4 и папок, пауза очереди и сохранение незагруженных записей, улучшенная диагностика и экономичный режим. Остальные направления ТЗ в следующих этапах. Только ручная установка TEST; стабильный сайт и оба канала автообновления не изменяются.' dist/ECT_Perevody_2.4.0_Beta_Setup.exe dist/SHA256SUMS.txt dist/signature-status.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
