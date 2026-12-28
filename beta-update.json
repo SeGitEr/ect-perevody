@@ -1,8 +1,8 @@
 {
-  "version": "2.4.0",
+  "version": "2.4.1",
   "channel": "beta",
-  "notes": "TEST — этап 1: восстановление видео, улучшенная очередь загрузок, диагностика и экономичный режим. Остальные функции ТЗ в следующих этапах.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.4.0-beta/ECT_Perevody_2.4.0_Beta_Setup.exe",
-  "sha256": "e4c2d410348306e76479680cbca61ffed27baf0536f28c17d2a48c46c6ba0a69",
-  "size": 146081289
+  "notes": "TEST: переработанное главное окно, единая библиотека локальных и облачных видео, обрезка локального MP4, редактор скриншотов и кнопка проверки готовности. Остальные функции большого ТЗ — в разработке.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.4.1-beta/ECT_Perevody_2.4.1_Beta_Setup.exe",
+  "sha256": "8f206d17dcfe0e07c9913e484173d104bc9307b0791336f1267bc8b3d95474d4",
+  "size": 146128779
 }
