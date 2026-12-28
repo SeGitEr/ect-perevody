@@ -1,0 +1,88 @@
+name: Enable checked 2.4.0 TEST update channel
+on:
+  push:
+    branches: [testing]
+    paths:
+      - '.github/workflows/enable-beta-240-update.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ect-enable-beta-240-update
+  cancel-in-progress: false
+jobs:
+  enable:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: '1'
+      REPO: SeGitEr/ect-perevody
+      SOURCE_TAG: v2.4.0-beta.1
+      UPDATE_TAG: v2.4.0-beta
+      BUILD_SHA: 1aca7fc24265919f6d0647ecee4d634455852b2c
+      ASSET: ECT_Perevody_2.4.0_Beta_Setup.exe
+      EXPECTED_SHA: e4c2d410348306e76479680cbca61ffed27baf0536f28c17d2a48c46c6ba0a69
+      EXPECTED_SIZE: '146081289'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and verify exact previously tested installers
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/testing" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$SOURCE_TAG" --repo "$REPO" --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          mkdir -p staging old alias
+          gh release download "$SOURCE_TAG" --repo "$REPO" --pattern "$ASSET" --pattern SHA256SUMS.txt --pattern signature-status.txt --dir staging
+          test "$(stat -c%s "staging/$ASSET")" = "$EXPECTED_SIZE"
+          echo "$EXPECTED_SHA  staging/$ASSET" | sha256sum --check
+          gh release download v2.3.9-beta --repo "$REPO" --pattern ECT_Perevody_2.3.9_Beta_Setup.exe --dir old
+          echo 'a3522e5c6cc6e32e7a77b41e0bf98087744debb875a72ac6e020d7957048e0dc  old/ECT_Perevody_2.3.9_Beta_Setup.exe' | sha256sum --check
+      - name: Verify that installed 2.3.9 TEST updater accepts candidate
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0,'buildtools')
+          from compat_211 import get_setup
+          _,z=get_setup(Path('old/ECT_Perevody_2.3.9_Beta_Setup.exe'),'a3522e5c6cc6e32e7a77b41e0bf98087744debb875a72ac6e020d7957048e0dc')
+          n={}
+          exec(compile(z.read('modernization_source/updater.py').decode('utf-8-sig'),'updater.py','exec'),n)
+          assert n['VERSION']=='2.3.9' and '/testing/beta-update.json' in n['MANIFEST']
+          d=dict(version='2.4.0',channel='beta',notes='TEST — этап 1: восстановление видео, улучшенная очередь загрузок, диагностика и экономичный режим. Остальные функции ТЗ в следующих этапах.',url='https://github.com/'+os.environ['REPO']+'/releases/download/'+os.environ['UPDATE_TAG']+'/'+os.environ['ASSET'],sha256=os.environ['EXPECTED_SHA'],size=int(os.environ['EXPECTED_SIZE']))
+          upd=n['parse_manifest'](d)
+          assert upd and upd['version']=='2.4.0'
+          n['verify_package'](Path('staging')/os.environ['ASSET'],upd)
+          Path('candidate.json').write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('ORIGINAL_239_TEST_UPDATER_ACCEPTS_240_EXACT_PACKAGE')
+          PY
+      - name: Publish compatible TEST-only release URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/testing" --jq .object.sha)" = "$GITHUB_SHA"
+          if ! gh release view "$UPDATE_TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$UPDATE_TAG" --repo "$REPO" --target "$BUILD_SHA" --prerelease --latest=false --title '2.4.0 TEST — этап 1 (обновление)' --notes 'Тот же проверенный установщик этапа 1, опубликованный по адресу, совместимому с автообновлением TEST. Стабильный релиз и сайт не изменены.' "staging/$ASSET" staging/SHA256SUMS.txt staging/signature-status.txt
+          fi
+          test "$(gh release view "$UPDATE_TAG" --repo "$REPO" --json isPrerelease,isDraft --jq '.isPrerelease and (.isDraft|not)')" = true
+          gh release download "$UPDATE_TAG" --repo "$REPO" --pattern "$ASSET" --dir alias
+          test "$(stat -c%s "alias/$ASSET")" = "$EXPECTED_SIZE"
+          echo "$EXPECTED_SHA  alias/$ASSET" | sha256sum --check
+      - name: Advance only the TEST update manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/testing" --jq .object.sha)" = "$GITHUB_SHA"
+          cp candidate.json beta-update.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add beta-update.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Enable verified 2.4.0 TEST phase 1 update'
+            git push origin HEAD:testing
+          fi
