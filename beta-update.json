@@ -1,8 +1,8 @@
 {
-  "version": "2.3.9",
+  "version": "2.4.0",
   "channel": "beta",
-  "notes": "TEST: исправлен контраст списка местных записей во всех темах; резервное защищённое соединение Windows для обновлений и загрузка через браузер при сетевой ошибке.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.3.9-beta/ECT_Perevody_2.3.9_Beta_Setup.exe",
-  "sha256": "a3522e5c6cc6e32e7a77b41e0bf98087744debb875a72ac6e020d7957048e0dc",
-  "size": 146049951
+  "notes": "TEST — этап 1: восстановление видео, улучшенная очередь загрузок, диагностика и экономичный режим. Остальные функции ТЗ в следующих этапах.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.4.0-beta/ECT_Perevody_2.4.0_Beta_Setup.exe",
+  "sha256": "e4c2d410348306e76479680cbca61ffed27baf0536f28c17d2a48c46c6ba0a69",
+  "size": 146081289
 }
