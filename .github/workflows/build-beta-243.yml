@@ -1,0 +1,105 @@
+name: ECT 2.4.3 TEST — video montage
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'beta243/**'
+      - '.github/workflows/build-beta-243.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ect-beta-243
+  cancel-in-progress: true
+jobs:
+  beta:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Fetch verified TEST 2.4.2
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force inputs | Out-Null
+          gh release download v2.4.2-beta --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.4.2_Beta_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build candidate and source regression tests
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          python beta243/build_beta.py --base inputs/ECT_Perevody_2.4.2_Beta_Setup.exe --out dist --csc $csc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify installed UI and media pipeline
+        run: python beta243/test_installer.py dist/ECT_Perevody_2.4.3_Beta_Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECT-2.4.3-UI-preview
+          path: |
+            dist/studio-light.png
+            dist/studio-neon.png
+            dist/montage-light.png
+            dist/montage-neon.png
+      - name: Verify existing UI, themes, compatibility, monitors, persistence
+        shell: pwsh
+        run: |
+          $env:NPY_DISABLE_CPU_FEATURES = 'SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512CD,AVX512_SKX,AVX512_CNL,AVX512_ICL'
+          $env:OPENCV_CPU_DISABLE = 'SSE4.2,FP16,AVX,AVX2,AVX512-SKX'
+          python beta239/test_beta_installer.py dist/ECT_Perevody_2.4.3_Beta_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test upgrade and locked directory rollback
+        run: python installer222/test_upgrade.py inputs/ECT_Perevody_2.4.2_Beta_Setup.exe dist/ECT_Perevody_2.4.3_Beta_Setup.exe
+      - name: Optional real speech engine smoke test (synthetic audio; external model download)
+        continue-on-error: true
+        run: python beta243/test_speech_engine.py dist/ECT_Perevody_2.4.3_Beta_Setup.exe
+      - name: Verify previous updater, hash and signature
+        shell: pwsh
+        run: |
+          python beta243/verify_candidate.py inputs/ECT_Perevody_2.4.2_Beta_Setup.exe dist/ECT_Perevody_2.4.3_Beta_Setup.exe dist/beta-update.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-AuthenticodeSignature dist/ECT_Perevody_2.4.3_Beta_Setup.exe | Format-List Status,StatusMessage | Out-File dist/signature-status.txt
+          Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()) $($_.Length) $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECT-2.4.3-TEST
+          path: dist/
+      - name: Publish verified TEST prerelease
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $head = gh api repos/SeGitEr/ect-perevody/git/ref/heads/testing --jq '.object.sha'
+          if ($LASTEXITCODE -or $head -ne $env:GITHUB_SHA) { throw 'Superseded build.' }
+          gh release view v2.4.3-beta --repo SeGitEr/ect-perevody *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Existing TEST release must not be overwritten.' }
+          gh release create v2.4.3-beta --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --prerelease --latest=false --title '2.4.3 TEST — Редактор видео' --notes 'TEST: монтаж фрагментов, предпросмотр, регулировка звука, скрытие участка кадра, автосохранение проекта и экспорт MP4. Стабильный релиз и сайт не изменены.' dist/ECT_Perevody_2.4.3_Beta_Setup.exe dist/SHA256SUMS.txt dist/signature-status.txt dist/studio-light.png dist/studio-neon.png dist/editor-preview.png dist/montage-light.png dist/montage-neon.png
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify remote package, then promote TEST-only manifest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force remote-check | Out-Null
+          gh release download v2.4.3-beta --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.4.3_Beta_Setup.exe' --dir remote-check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $info = Get-Content dist/beta-update.json -Raw | ConvertFrom-Json
+          $path = 'remote-check/ECT_Perevody_2.4.3_Beta_Setup.exe'
+          if ((Get-FileHash $path -Algorithm SHA256).Hash.ToLower() -ne $info.sha256 -or (Get-Item $path).Length -ne $info.size) { throw 'Release package mismatch' }
+          $head = gh api repos/SeGitEr/ect-perevody/git/ref/heads/testing --jq '.object.sha'
+          if ($LASTEXITCODE -or $head -ne $env:GITHUB_SHA) { throw 'Superseded build.' }
+          Copy-Item dist/beta-update.json beta-update.json -Force
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- beta-update.json
+          git commit -m 'Promote verified 2.4.3 TEST only'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git push origin HEAD:refs/heads/testing
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
