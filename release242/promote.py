@@ -23,6 +23,7 @@ def main():
     s=p242.patch_app(p241.patch_app(p240.patch_app(src['aurora.py'])))
     s=s.replace('ЕЦТ Переводы [ТЕСТ] | "+updater.VERSION+" TEST · ','ЕЦТ Переводы | "+updater.VERSION+" · ')
     s=s.replace('Официальная страница GitHub. Для тестовой сборки выбирайте TEST.','Официальная страница стабильного релиза GitHub.')
+    s=s.replace('assert updater.parse_manifest(package,current="0.0.0") and package["version"]=="2.3.8"','assert updater.parse_manifest(package,current="0.0.0") and updater.version(package["version"])>=(2,3,9)')
     s=s.replace('[TEST] cloud-fixture.mp4','cloud-fixture.mp4').replace('[TEST] 2026-12-28','2026-12-28')
     s,n=re.subn(r'^_WHATS_NEW_LINES = .*$',lambda _: '_WHATS_NEW_LINES = '+repr(NOTES),s,flags=re.M);assert n==1
     assert 'ЕЦТ Переводы [ТЕСТ]' not in s and 'name="ECT_Perevody"' in s
