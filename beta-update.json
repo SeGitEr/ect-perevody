@@ -1,8 +1,8 @@
 {
-  "version": "2.4.2",
+  "version": "2.4.3",
   "channel": "beta",
-  "notes": "TEST: полностью новая компоновка — боковая навигация, две рабочие области, большая кнопка записи и отдельное копирование ссылки; умный блокнот и временные метки, настройки видимости мини-панели. Остальные функции ТЗ — в разработке.",
-  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.4.2-beta/ECT_Perevody_2.4.2_Beta_Setup.exe",
-  "sha256": "e0f4021cb079871ca1fc8514f5ca472290b4e469476be58fc97dc75a869cd215",
-  "size": 146173248
+  "notes": "TEST: редактор видео — монтаж фрагментов, предпросмотр, регулировка громкости, закрытие области кадра, автосохранение проекта и экспорт MP4. Стабильная версия не изменена.",
+  "url": "https://github.com/SeGitEr/ect-perevody/releases/download/v2.4.3-beta/ECT_Perevody_2.4.3_Beta_Setup.exe",
+  "sha256": "a0e4071113c0bb9327ef5a03df6b18d313152b2f963b4c1676c82a23dcc5bda6",
+  "size": 146251009
 }
