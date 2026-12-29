@@ -1,0 +1,104 @@
+name: Publish approved ECT 2.4.2 stable
+on:
+  push:
+    branches: [testing]
+    paths:
+      - 'release242/**'
+      - '.github/workflows/release-242.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: ect-production-242
+  cancel-in-progress: false
+jobs:
+  production:
+    if: github.ref == 'refs/heads/testing'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Fetch approved TEST and current stable packages
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force inputs | Out-Null
+          gh release download v2.3.9 --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.3.9_Setup.exe' --pattern 'ECT_Perevody_2.3.9_Company_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh release download v2.4.2-beta --repo SeGitEr/ect-perevody --pattern 'ECT_Perevody_2.4.2_Beta_Setup.exe' --dir inputs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Build stable channel with the approved features
+        shell: pwsh
+        run: |
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          python release242/promote.py --inputs inputs --out dist --csc $csc
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify upgrade, stable identities, original data and new studio
+        shell: pwsh
+        run: |
+          $env:NPY_DISABLE_CPU_FEATURES = 'SSE42,AVX,F16C,FMA3,AVX2,AVX512F,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL'
+          $env:OPENCV_CPU_DISABLE = 'SSE4.2,FP16,AVX,AVX2,AVX512-SKX'
+          $test = (Get-Content release239/test_windows.py -Raw).Replace('2.3.8','OLDVER').Replace('2.3.9','2.4.2').Replace('OLDVER','2.3.9')
+          $test | Set-Content release242/check_upgrade.py -Encoding utf8
+          python release242/check_upgrade.py inputs dist
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          (Get-Content beta242/test_installer.py -Raw).Replace('ECT_Perevody_Beta.exe','ECT_Perevody.exe') | Set-Content release242/check_studio.py -Encoding utf8
+          python release242/check_studio.py dist/ECT_Perevody_2.4.2_Company_Setup.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()) $($_.Length) $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ECT-2.4.2-stable-verified
+          path: dist/
+      - name: Publish stable installers after tests
+        shell: pwsh
+        run: |
+          $head = gh api repos/SeGitEr/ect-perevody/git/ref/heads/testing --jq '.object.sha'
+          if ($LASTEXITCODE -or $head -ne $env:GITHUB_SHA) { throw 'Superseded build' }
+          gh release view v2.4.2 --repo SeGitEr/ect-perevody *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Release already exists; do not overwrite' }
+          gh release create v2.4.2 --repo SeGitEr/ect-perevody --target $env:GITHUB_SHA --latest --title 'ЕЦТ Переводы 2.4.2' --notes 'Проверенная пользователем студия записи, боковая навигация, единая библиотека, обрезка видео, редактор скриншотов, умный блокнот, метки и настройки мини-панели.' dist/ECT_Perevody_2.4.2_Setup.exe dist/ECT_Perevody_2.4.2_Company_Setup.exe dist/SHA256SUMS.txt dist/studio-light.png dist/studio-neon.png
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify remote packages and update official site
+        shell: pwsh
+        run: |
+          $manifest = Get-Content dist/update.json -Raw | ConvertFrom-Json
+          New-Item -ItemType Directory -Force remote-check | Out-Null
+          gh release download v2.4.2 --repo SeGitEr/ect-perevody --pattern '*.exe' --dir remote-check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($item in @($manifest, $manifest.employee_download)) {
+            $file = Join-Path remote-check ($item.url.Split('/')[-1])
+            if ((Get-FileHash $file -Algorithm SHA256).Hash.ToLower() -ne $item.sha256 -or (Get-Item $file).Length -ne $item.size) { throw 'Remote package mismatch' }
+          }
+          git fetch origin main
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git worktree add --detach site origin/main
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $utf8 = New-Object System.Text.UTF8Encoding($false)
+          $previous = Get-Content site/update.json -Raw | ConvertFrom-Json
+          if ($previous.version -ne '2.3.9') { throw 'Stable channel changed independently' }
+          Copy-Item dist/update.json site/update.json -Force
+          $html = [IO.File]::ReadAllText((Resolve-Path site/index.html))
+          $html = $html.Replace('v2.3.9/ECT_Perevody_2.3.9_Company_Setup.exe','v2.4.2/ECT_Perevody_2.4.2_Company_Setup.exe').Replace('ECT_Perevody_2.3.9_Company_Setup.exe','ECT_Perevody_2.4.2_Company_Setup.exe').Replace('v2.3.9/compact-preview.png','v2.4.2/studio-light.png').Replace('2.3.9','2.4.2')
+          $mb = ($manifest.employee_download.size / 1000000).ToString('F1',[Globalization.CultureInfo]::GetCultureInfo('ru-RU'))
+          $html = $html.Replace('145,9 МБ',"$mb МБ").Replace('Шесть тем · управление иконками · круговые индикаторы звука','Шесть тем · новая студия записи · умный блокнот')
+          [IO.File]::WriteAllText((Resolve-Path site/index.html),$html,$utf8)
+          $guide = [IO.File]::ReadAllText((Resolve-Path site/guide.html))
+          $guide = $guide.Replace('<section id="updates" class="guide-section">','<section id="updates" class="guide-section"><div class="callout"><strong>Версия 2.4.2:</strong> новая студия записи, боковая навигация, единая библиотека, обрезка видео, редактор скриншотов, умный блокнот и временные метки.</div>')
+          [IO.File]::WriteAllText((Resolve-Path site/guide.html),$guide,$utf8)
+          git -C site config user.name 'github-actions[bot]'
+          git -C site config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C site add update.json index.html guide.html
+          git -C site commit -m 'Publish verified stable release 2.4.2 and update download links'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git -C site push origin HEAD:refs/heads/main
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh workflow run pages.yml --repo SeGitEr/ect-perevody --ref main
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
