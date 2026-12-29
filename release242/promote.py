@@ -4,10 +4,6 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'compact221'))
 from pack import replace_app,get_setup,checksum,FOOTER
-def load(ver):
-    spec=importlib.util.spec_from_file_location('patch'+ver,ROOT/('beta'+ver)/('patch'+ver+'.py'))
-    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
-p240,p241,p242=map(load,('240','241','242'))
 VERSION='2.4.2'
 EXE='ECT_Perevody.exe'
 OAUTH='_internal/google_oauth_client.json'
@@ -18,27 +14,74 @@ def main():
     _,company=get_setup(a.inputs/'ECT_Perevody_2.3.9_Company_Setup.exe','950ef86c6b3654c3204adbaa8e15b35456835630a88bb46a942ee2dcbfc7c3a9')
     _,beta=get_setup(a.inputs/'ECT_Perevody_2.4.2_Beta_Setup.exe','e0f4021cb079871ca1fc8514f5ca472290b4e469476be58fc97dc75a869cd215')
     assert OAUTH not in pub.namelist() and OAUTH in company.namelist()
-    src={n:pub.read('modernization_source/'+n).decode('utf-8-sig').replace('\r\n','\n') for n in ('aurora.py','drive.py','upload_queue.py','themes.py','updater.py')}
-    # Reuse the exact approved feature sources, retaining stable-only application identity and OAuth semantics.
-    s=p242.patch_app(p241.patch_app(p240.patch_app(src['aurora.py'])))
-    s=s.replace('ЕЦТ Переводы [ТЕСТ] | "+updater.VERSION+" TEST · ','ЕЦТ Переводы | "+updater.VERSION+" · ')
-    s=s.replace('Официальная страница GitHub. Для тестовой сборки выбирайте TEST.','Официальная страница стабильного релиза GitHub.')
-    s=s.replace('assert updater.parse_manifest(package,current="0.0.0") and package["version"]=="2.3.8"','assert updater.parse_manifest(package,current="0.0.0") and updater.version(package["version"])>=(2,3,9)')
-    s=s.replace('[TEST] cloud-fixture.mp4','cloud-fixture.mp4').replace('[TEST] 2026-12-28','2026-12-28')
-    s,n=re.subn(r'^_WHATS_NEW_LINES = .*$',lambda _: '_WHATS_NEW_LINES = '+repr(NOTES),s,flags=re.M);assert n==1
-    assert 'ЕЦТ Переводы [ТЕСТ]' not in s and 'name="ECT_Perevody"' in s
+    # Use the approved TEST source directly, with the established production wrapper.
+    import ast
+    def read(z,n):return z.read('modernization_source/'+n).decode('utf-8-sig').replace('\r\n','\n')
+    stable=read(pub,'aurora.py')
+    src={n:read(beta,n) for n in ('aurora.py','drive.py','upload_queue.py','themes.py')}
+    s=src['aurora.py']
+    pairs=[
+        ('VERSION=updater.VERSION+" TEST · Aurora Flow"','VERSION=updater.VERSION+" · Aurora Flow"'),
+        ('ЕЦТ Переводы [ТЕСТ]','ЕЦТ Переводы'),
+        ('+" TEST · "+name','+" · "+name'),
+        ('name="ECT_Perevody_Beta"','name="ECT_Perevody"'),
+        ('ECT-Perevody-Aurora-Beta','ECT-Perevody-Aurora'),
+        ('"ЕЦТ "+updater.VERSION+" TEST"','"ЕЦТ "+updater.VERSION'),
+        ('drive_auto_share=False,overlay_opacity','drive_auto_share=True,overlay_opacity'),
+        ('update_skip="",update_snooze=0,','update_skip="",update_snooze=0,last_whats_new_version="",'),
+        ('"update_skip","update_snooze","profile"','"update_skip","update_snooze","last_whats_new_version","profile"'),
+        ('Автоочистка TEST:', 'Автоочистка Drive:'),
+        ('Загружаем записи основной и тестовой версий…','Загружаем облачные записи…'),
+        ('Google Drive подключён · основные и тестовые видео','Google Drive подключён · облачные записи'),
+        ('channel.addItems(["Все записи","Основная версия","TEST"])','channel.addItems(["Все записи","Основная версия"])'),
+        ('match={"Основная версия":"Основная","TEST":"TEST"}.get(channel.currentText())','match={"Основная версия":"Основная"}.get(channel.currentText())'),
+        ('f.get("channel","TEST")','f.get("channel","Основная")'),
+        ('("["+f.get("channel","Основная")+"] ")+f.get("name",f["id"])','f.get("name",f["id"])'),
+        ('"[TEST] "+result["name"]','result["name"]'),
+        ('channel.setCurrentIndex(1);assert listing.count()==1 and listing.currentItem().data(Qt.ItemDataRole.UserRole)=="stable-fixture"','channel.setCurrentIndex(1);assert listing.count()==2;listing.setCurrentRow(1);assert listing.currentItem().data(Qt.ItemDataRole.UserRole)=="stable-fixture"'),
+        ('{"id":"beta-fixture","name":"Beta.mp4","channel":"TEST"}','{"id":"other-fixture","name":"Other.mp4","channel":"Основная"}'),
+        ('Официальная страница GitHub. Для тестовой сборки выбирайте TEST.','Официальная страница стабильного релиза GitHub.'),
+        ('target="https://github.com/SeGitEr/ect-perevody/releases"','target="https://github.com/SeGitEr/ect-perevody/releases/latest"'),
+        ('QApplication(["picker-network-check","-platform","offscreen"])','QApplication(["picker-network-check"])'),
+        ('assert len(raw)<32768 and json.loads(raw)["channel"]=="beta"','assert len(raw)<32768'),
+        ('assert updater.version(package["version"])>=(2,3,8)','assert updater.parse_manifest(package,current="0.0.0") and updater.version(package["version"])>=(2,3,9)'),
+        ('[TEST] cloud-fixture.mp4','cloud-fixture.mp4'),
+        ('[TEST] 2026-12-28','2026-12-28')]
+    for a0,b0 in pairs:s=s.replace(a0,b0)
+    assert 'last_whats_new_version=""' in s and '"last_whats_new_version","profile"' in s
+    # Carry the stable notice and its startup hook from the existing stable source.
+    old_tree=ast.parse(stable)
+    notice_names={'_whats_new_version','_whats_new_needed','show_whats_new','notice_check'}
+    notice=[ast.get_source_segment(stable,n) for n in old_tree.body if isinstance(n,ast.FunctionDef) and n.name in notice_names]
+    assert len(notice)==4
+    s=s.replace('\ndef run():\n','\n_WHATS_NEW_LINES = '+repr(NOTES)+'\n'+'\n\n'.join(notice)+'\n\ndef run():\n    if len(sys.argv)>2 and sys.argv[1]=="--notice-check":return notice_check(sys.argv[2])\n',1)
+    old_run=next(n for n in old_tree.body if isinstance(n,ast.FunctionDef) and n.name=='run')
+    new_run=next(n for n in ast.parse(s).body if isinstance(n,ast.FunctionDef) and n.name=='run')
+    lines=s.splitlines(keepends=True)
+    startup=next(i for i in range(new_run.lineno-1,new_run.end_lineno) if 'window=Main();shutdown=SetupShutdown(window);window.show()' in lines[i])
+    stable_lines=stable.splitlines()
+    stable_start=next(i for i in range(old_run.lineno-1,old_run.end_lineno) if 'window=Main();shutdown=SetupShutdown(window);window.show()' in stable_lines[i])
+    lines[startup:new_run.end_lineno]=['\n'.join(stable_lines[stable_start:old_run.end_lineno])+'\n']
+    s=''.join(lines)
+    if '"support_copy":True' not in s:
+        probe_start=stable.index('dlg=make_support_dialog(window);dlg.show();app.processEvents()')
+        probe_end=stable.index('dlg.close();dlg.deleteLater()',probe_start)+len('dlg.close();dlg.deleteLater()')
+        snippet=stable[probe_start:probe_end]
+        s,n=re.subn(r'dlg=make_support_dialog\(window\);assert dlg.findChild\(QLineEdit,"supportAccount"\).text\(\)==SUPPORT_ACCOUNT;dlg.deleteLater\(\)',lambda _:snippet,s);assert n==1
+        s=s.replace('"support_visible":True,"compact_no_scroll":True','"support_visible":True,"support_copy":True,"compact_no_scroll":True')
+    assert 'ЕЦТ Переводы [ТЕСТ]' not in s and 'name="ECT_Perevody"' in s and 'ECT_Perevody_Beta' not in s
     src['aurora.py']=s
-    src['drive.py']=p240.patch_drive(src['drive.py']);src['upload_queue.py']=p240.patch_queue(src['upload_queue.py'])
-    src['themes.py']=p242.patch_theme(p241.patch_theme(src['themes.py']))
-    assert src['themes.py']==beta.read('modernization_source/themes.py').decode('utf-8-sig').replace('\r\n','\n')
-    assert 'VERSION="2.3.9"' in src['updater.py'];src['updater.py']=src['updater.py'].replace('VERSION="2.3.9"','VERSION="2.4.2"')
-    assert 'MANIFEST=BASE+"update.json"' in src['updater.py'] and 'beta-update.json' not in src['updater.py'] and 'TAG="ect-perevody"' in src['drive.py']
+    d=src['drive.py'].replace('TAG="ect-perevody-beta"','TAG="ect-perevody"').replace('LIBRARY_TAGS=("ect-perevody","ect-perevody-beta")','LIBRARY_TAGS=(TAG,)').replace('ЕЦТ Переводы — ТЕСТОВЫЕ записи','ЕЦТ Переводы — Записи').replace('channel="TEST" if tag==TAG else "Основная"','channel="Основная"').replace('Операция разрешена только для тестовой записи.','Операция разрешена только для записи основной версии.')
+    assert 'ect-perevody-beta' not in d and 'TAG="ect-perevody"' in d
+    src['drive.py']=d
+    src['updater.py']=read(pub,'updater.py').replace('VERSION="2.3.9"','VERSION="2.4.2"')
+    assert 'MANIFEST=BASE+"update.json"' in src['updater.py'] and 'beta-update.json' not in src['updater.py']
     cs=pub.read('modernization_source/native_setup.cs').decode('utf-8-sig');assert 'const string Version="2.3.9"' in cs and 'WriteUpgradeNotice' in cs
     cs=cs.replace('const string Version="2.3.9"','const string Version="2.4.2"')
     with tempfile.TemporaryDirectory() as td:
         td=Path(td)
         for n,s in src.items():compile(s,n,'exec');(td/n).write_text(s,encoding='utf-8')
-        for test in ('quota214/test_fixes.py','network216/test_network.py','beta235/test_monitors.py','beta236/test_displays.py','beta237/test_desktop.py','beta238/test_persistence.py','beta240/test_phase1.py','beta241/test_phase2.py','beta242/test_journal.py'):
+        for test in ('quota214/test_fixes.py','network216/test_network.py','beta235/test_monitors.py','beta236/test_displays.py','beta237/test_desktop.py','beta238/test_persistence.py','beta240/test_phase1.py','beta241/test_phase2.py','beta242/test_journal.py','release234/test_library.py'):
             subprocess.run([sys.executable,str(ROOT/test),str(td)],check=True)
         transport=(ROOT/'release239/test_update_transport.py').read_text(encoding='utf-8').replace('2.3.10','2.4.3')
         (td/'transport.py').write_text(transport,encoding='utf-8');subprocess.run([sys.executable,str(td/'transport.py'),str(td)],check=True)
